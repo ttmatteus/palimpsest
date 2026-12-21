@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#020202">
+  <meta name="robots" content="noindex,nofollow">
+  <title>SIGNAL</title>
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <script defer src="../assets/signal.js"></script>
+</head>
+<body data-phase="signal">
+  <main class="stage signal-stage">
+    <header class="topline"><span class="level"><i></i> 02</span><span class="wordmark">PALIMPSEST</span></header>
+    <section class="center signal-center" aria-label="Second threshold">
+      <div class="signal-art" id="signal-art">
+        <img class="signal-plate" src="../assets/plate-02.png" width="1254" height="1254" alt="An unidentified historical portrait, its eyes censored, linked by a crimson thread to an ear." decoding="async">
+        <svg class="signal-thread" viewBox="0 0 1254 1254" aria-hidden="true">
+          <path d="M894 433 C884 476 864 527 839 557 Q810 594 771 608 C747 616 712 621 691 637 C670 653 663 680 652 697 Q639 724 621 736" fill="none" stroke="#c43742" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <button class="listen-hotspot" type="button" id="listen" aria-label="Play transmission" aria-pressed="false" title="Listen"></button>
+        <audio id="transmission" preload="auto" src="../assets/signal-02.wav"></audio>
+      </div>
+      <p class="clue signal-clue">even silence has a rhythm.</p>
+      <form id="answer-form" class="answer-form" autocomplete="off">
+        <div class="answer-line">
+          <label class="visually-hidden" for="answer">Answer</label>
+          <input id="answer" type="text" name="answer" placeholder="answer" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="80">
+          <button class="answer-submit" type="submit">enter</button>
+        </div>
+        <p class="answer-status" id="answer-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

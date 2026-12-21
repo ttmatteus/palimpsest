@@ -1,0 +1,9 @@
+# Keep private assets, legacy backups, handoff docs, and local scripts out of Vercel deployments
+private/
+.aistudio/
+scripts/
+README.md
+metadata.json
+*.log
+.env*
+!.env.example

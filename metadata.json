@@ -1,6 +1,6 @@
 {
   "name": "PALIMPSEST",
-  "description": "An archival browser puzzle experience.",
+  "description": "For my bunny.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -278,18 +278,7 @@ function ImageFormView({
   payload: ImageFormPhasePayload;
   onAdvance: (nextPath: string) => void;
 }) {
-  const stageRef = useRef<HTMLElement | null>(null);
   const [imageError, setImageError] = useState(false);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || !payload.comment) return;
-    const comment = document.createComment(payload.comment);
-    stage.appendChild(comment);
-    return () => {
-      comment.remove();
-    };
-  }, [payload.comment]);
 
   const imageEl = !imageError ? (
     <img
@@ -308,7 +297,6 @@ function ImageFormView({
 
   return (
     <main
-      ref={stageRef}
       className={payload.stageClass}
       data-phase={payload.dataPhase}
     >

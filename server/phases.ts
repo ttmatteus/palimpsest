@@ -691,8 +691,8 @@ export function getPhasePayload(
         level: '04',
         dataPhase: 'substrate',
         ariaLabel: 'Fourth threshold',
-        stageClass: 'stage echo-stage',
-        centerClass: 'center echo-center',
+        stageClass: 'stage substrate-stage',
+        centerClass: 'center substrate-center',
         wrapInArt: true,
         artClass: 'echo-art',
         imageClass: 'echo-plate',
@@ -704,7 +704,7 @@ export function getPhasePayload(
           height: 1254,
           alt: 'A monochrome halftone arm peeling back the edge of a torn photograph beneath the word SUBSTRATE.',
         },
-        formClass: 'answer-form mt-2',
+        formClass: 'answer-form substrate-form',
         comment: PHASE_HTML_COMMENTS['04'],
       };
 

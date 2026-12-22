@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {PhaseRenderer} from './components/PhaseRenderer';
 import type {PhaseApiResponse} from './types';
 
@@ -10,6 +10,7 @@ type LoadState =
 
 export default function App() {
   const [state, setState] = useState<LoadState>({status: 'loading'});
+  const phaseCommentRef = useRef<Comment | null>(null);
 
   const loadPath = useCallback(
     async (pathname: string, search: string, replaceOnRedirect = true) => {
@@ -71,6 +72,37 @@ export default function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, [loadPath]);
+
+  useEffect(() => {
+    if (state.status !== 'ready') return;
+
+    const existingComment =
+      phaseCommentRef.current ||
+      Array.from(document.body.childNodes).find(
+        (node): node is Comment => node.nodeType === 8,
+      ) ||
+      null;
+    const nextComment =
+      state.data.payload?.kind === 'image-form'
+        ? state.data.payload.comment
+        : undefined;
+
+    if (!nextComment) {
+      existingComment?.remove();
+      phaseCommentRef.current = null;
+      return;
+    }
+
+    if (existingComment) {
+      existingComment.nodeValue = nextComment;
+      phaseCommentRef.current = existingComment;
+      return;
+    }
+
+    const comment = document.createComment(nextComment);
+    document.body.append(comment);
+    phaseCommentRef.current = comment;
+  }, [state]);
 
   const handleAdvance = useCallback(
     (nextPath: string) => {

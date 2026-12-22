@@ -461,6 +461,22 @@
   gap: 0;
 }
 
+.substrate-stage {
+  overflow-y: auto;
+}
+
+.substrate-center {
+  padding: 16px 0 42px;
+}
+
+.substrate-center .echo-art {
+  margin-bottom: clamp(20px, 4vh, 42px);
+}
+
+.substrate-form {
+  margin-top: 0;
+}
+
 .echo-art {
   position: relative;
   isolation: isolate;
@@ -572,6 +588,14 @@
 @media (max-width: 440px) {
   .echo-center {
     padding: 16px 0 30px;
+  }
+
+  .substrate-center {
+    padding: 16px 0 36px;
+  }
+
+  .substrate-center .echo-art {
+    margin-bottom: 24px;
   }
 
   .echo-art {

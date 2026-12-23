@@ -111,6 +111,7 @@ async function runBundleAudit() {
     'plate-09',
     'limen-10',
     'final-distance.gif',
+    'rabbit-loop.gif',
     'distance_windows',
     'PALIMPSEST-CONTEXT',
     // Personal letter / Final sequence secrets
@@ -269,6 +270,7 @@ async function main() {
       'plate-09',
       'final-distance',
       'distance-windows',
+      'rabbit-loop',
     ]) {
       const r = await req(`/api/asset/${asset}`, {cookie: phase1Cookie});
       assert(r.res.status === 403, `Locked asset /api/asset/${asset} returns 403`, `got ${r.res.status}`);
@@ -412,11 +414,26 @@ async function main() {
     };
     assert(replayAfterSolve.payload.mode === 'reading', '?replay works legitimately after Phase 11 completion');
     const finalAfterSolve = await (await req('/api/phase?path=/the-last-word/', {cookie: p10DoneCookie})).res.json() as {
-      payload: {mode: string; finalSequence?: {declaration: string}};
+      payload: {mode: string; finalSequence?: {declaration: string; rabbitLoopUrl: string}};
     };
     assert(
       finalAfterSolve.payload.mode === 'final' && finalAfterSolve.payload.finalSequence?.declaration === 'обичам те, гери.',
       'Phase 11 after completion serves FinalSequence',
+    );
+    const rabbitLocked = await req('/api/asset/rabbit-loop', {
+      cookie: makeCookie({v: 1, maxPhase: 11, completed10: false, iat: 1}),
+    });
+    assert(rabbitLocked.res.status === 403, 'rabbit-loop.gif remains locked until Phase 11 completion');
+    assert(
+      finalAfterSolve.payload.finalSequence?.rabbitLoopUrl === '/api/asset/rabbit-loop',
+      'FinalSequence payload includes the rabbit loop asset',
+    );
+    const rabbitUnlocked = await req('/api/asset/rabbit-loop', {cookie: p10DoneCookie});
+    assert(
+      rabbitUnlocked.res.status === 200 &&
+        rabbitUnlocked.res.headers.get('content-type') === 'image/gif',
+      'rabbit-loop.gif returns 200 with image/gif after Phase 11 unlock',
+      `got ${rabbitUnlocked.res.status} (${rabbitUnlocked.res.headers.get('content-type')})`,
     );
 
     console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

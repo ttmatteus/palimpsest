@@ -261,6 +261,15 @@ export const PRIVATE_ASSETS: Record<string, PrivateAssetSpec> = {
     contentType: 'audio/mpeg',
     minPhase: 11,
   },
+  'rabbit-loop': {
+    key: 'rabbit-loop',
+    blobPathname: 'private-assets/rabbit-loop.gif',
+    localFilename: 'rabbit-loop.gif',
+    downloadName: 'rabbit-loop.gif',
+    contentType: 'image/gif',
+    minPhase: 11,
+    requiresCompleted10: true,
+  },
   'final-distance': {
     key: 'final-distance',
     blobPathname: 'private-assets/final-distance.gif',
@@ -559,6 +568,7 @@ export function getFinalSequencePayload(): FinalSequencePayload {
     act5ThankYou: 'благодаря ти, че ми позволи да те опозная.',
     declaration: 'обичам те, гери.',
     signature: '— matt',
+    rabbitLoopUrl: '/api/asset/rabbit-loop',
   };
 }
 

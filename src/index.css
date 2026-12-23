@@ -1729,6 +1729,20 @@
   color: #827e78;
 }
 
+.cine-rabbit-loop-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.cine-rabbit-loop {
+  display: block;
+  width: clamp(118px, 15vw, 150px);
+  height: auto;
+  aspect-ratio: 150 / 128;
+  background: #000000;
+}
+
 .cine-root.is-paused .cine-whisper-item {
   animation-play-state: paused !important;
 }

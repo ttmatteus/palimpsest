@@ -495,6 +495,15 @@ export function FinalSequenceView({
               <p className="cine-declaration-sig cine-font-latin">
                 {data.signature}
               </p>
+              <div className="cine-rabbit-loop-wrap">
+                <img
+                  className="cine-rabbit-loop"
+                  src={data.rabbitLoopUrl}
+                  alt="A small rabbit hopping quietly in place."
+                  decoding="async"
+                  draggable={false}
+                />
+              </div>
             </div>
           </div>
         </section>

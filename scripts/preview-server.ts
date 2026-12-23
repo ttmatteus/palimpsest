@@ -29,6 +29,17 @@ app.get('/__preview/limen', (req, res) => {
   res.redirect('/ante-vitam/');
 });
 
+app.get('/__preview/final', (req, res) => {
+  const previewSession: SessionData = {
+    v: 1,
+    maxPhase: 11,
+    completed10: true,
+    iat: Math.floor(Date.now() / 1000),
+  };
+  res.setHeader('Set-Cookie', serializeSessionCookie(previewSession, req));
+  res.redirect('/the-last-word/');
+});
+
 app.get('/__preview/letter', (req, res) => {
   const previewSession: SessionData = {
     v: 1,

@@ -130,6 +130,7 @@ export interface FinalSequencePayload {
   act5ThankYou: string;
   declaration: string;
   signature: string;
+  rabbitLoopUrl: string;
 }
 
 export interface LetterPhasePayload {

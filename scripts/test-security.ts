@@ -68,6 +68,7 @@ async function runBundleAudit() {
     '/residue',
     '/lacuna/',
     '/alignment',
+    '/ante-vitam',
     '/the-last-word',
     'catalog.xml',
     // Phase titles / clues / comments
@@ -96,6 +97,7 @@ async function runBundleAudit() {
     'a32d9d7c6187886c3b750722bdae1514fc990af3bbfebdce881fe9c2ce700097',
     'a0773c810e297e77827f23e5f142feeab462dc6974a53a51c1f898fd81649963',
     'f105509dd1598d64d1b5fc9f737f3c1e58d1f0421bc9b22b3f1ced4b8f823586',
+    '6749cc426d5c6b9e48e048a52513bccec39b8d63d1626fd60c436b026b22929d',
     '623c48786942ee921070856f751360bd194c8d680eafb8f22c03c21680396d70',
     // Asset filenames
     'plate-02',
@@ -107,6 +109,7 @@ async function runBundleAudit() {
     'plate-07',
     'fragment-07',
     'plate-09',
+    'limen-10',
     'final-distance.gif',
     'distance_windows',
     'PALIMPSEST-CONTEXT',
@@ -218,6 +221,7 @@ async function main() {
       '/09/',
       '/alignment/',
       '/10/',
+      '/ante-vitam/',
       '/the-last-word/',
     ]) {
       const r = await req(locked, {cookie: phase1Cookie});
@@ -383,36 +387,42 @@ async function main() {
     assert(folio3.res.status === 200, 'At Phase 08, /lacuna/03 returns 200');
 
     const p10OpenCookie = makeCookie({v: 1, maxPhase: 10, completed10: false, iat: 1});
-    const p10Api = await (await req('/api/phase?path=/the-last-word/', {cookie: p10OpenCookie})).res.json() as {
-      payload: {mode: string; finalSequence?: unknown};
+    const p10Api = await (await req('/api/phase?path=/ante-vitam/', {cookie: p10OpenCookie})).res.json() as {
+      route: string;
+      title: string;
+      payload: {kind: string; clue?: string; image?: {url: string}};
     };
     assert(
-      p10Api.payload.mode === 'reading' && !p10Api.payload.finalSequence,
-      'Phase 10 before solving does NOT send FinalSequence data',
+      p10Api.route === '10' && p10Api.title === 'LIMEN' &&
+        p10Api.payload.kind === 'image-form' &&
+        p10Api.payload.clue === 'EPH. V : XIII' &&
+        p10Api.payload.image?.url === '/api/asset/limen-10',
+      'Phase 10 serves LIMEN with the private plate',
     );
     const gifLocked = await req('/api/asset/final-distance', {cookie: p10OpenCookie});
     assert(gifLocked.res.status === 403, 'final-distance.gif returns 403 even on Phase 10 until solved');
     const replayBeforeSolve = await req('/the-last-word/?replay', {cookie: p10OpenCookie});
     assert(replayBeforeSolve.res.status === 302, '?replay blocked even on Phase 10 until solved');
 
-    const p10DoneCookie = makeCookie({v: 1, maxPhase: 10, completed10: true, iat: 1});
+    const p10DoneCookie = makeCookie({v: 1, maxPhase: 11, completed10: true, iat: 1});
     const gifUnlocked = await req('/api/asset/final-distance', {cookie: p10DoneCookie});
     assert(gifUnlocked.res.status === 200, 'final-distance.gif returns 200 after Phase 10 completion');
     const replayAfterSolve = await (await req('/api/phase?path=/the-last-word/&replay=1', {cookie: p10DoneCookie})).res.json() as {
       payload: {mode: string};
     };
-    assert(replayAfterSolve.payload.mode === 'reading', '?replay works legitimately after Phase 10 completion');
+    assert(replayAfterSolve.payload.mode === 'reading', '?replay works legitimately after Phase 11 completion');
     const finalAfterSolve = await (await req('/api/phase?path=/the-last-word/', {cookie: p10DoneCookie})).res.json() as {
       payload: {mode: string; finalSequence?: {declaration: string}};
     };
     assert(
       finalAfterSolve.payload.mode === 'final' && finalAfterSolve.payload.finalSequence?.declaration === 'обичам те, гери.',
-      'Phase 10 after completion serves FinalSequence',
+      'Phase 11 after completion serves FinalSequence',
     );
 
     console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
     if (failed > 0) process.exitCode = 1;
   } finally {
+    server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 }

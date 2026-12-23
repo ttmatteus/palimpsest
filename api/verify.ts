@@ -25,6 +25,7 @@ const VERIFIABLE_PHASES = new Set([
   '08',
   '09',
   '10',
+  '11',
 ]);
 
 export default async function handler(
@@ -76,10 +77,10 @@ export default async function handler(
     return;
   }
 
-  if (phase === '10') {
+  if (phase === '11') {
     const updated = {
       ...session,
-      maxPhase: 10,
+      maxPhase: 11,
       completed10: true,
     };
     appendSetCookie(res, serializeSessionCookie(updated, req));

@@ -490,6 +490,6 @@ export function PhaseRenderer({route, payload, onAdvance}: PhaseRendererProps) {
     case 'lacuna-folio':
       return <LacunaFolioView key={route} payload={payload} />;
     case 'letter':
-      return <LetterView key={route} payload={payload} />;
+      return <LetterView key={route} phase={route} payload={payload} />;
   }
 }

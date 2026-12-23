@@ -4,7 +4,7 @@ import type {SessionData} from './types.js';
 
 export const SESSION_COOKIE_NAME = 'palimpsest_session';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
-const MAX_PHASE_NUMBER = 10;
+const MAX_PHASE_NUMBER = 11;
 
 let ephemeralDevSecret: string | null = null;
 
@@ -130,7 +130,7 @@ export function readSession(req: IncomingMessage): {
       return {session: createInitialSession(), isNew: true};
     }
 
-    // Completed 10 strictly implies phase 10 was unlocked
+    // Completing the final puzzle also unlocks the final sequence phase.
     const normalized: SessionData = {
       v: 1,
       maxPhase: parsed.completed10 ? MAX_PHASE_NUMBER : parsed.maxPhase,

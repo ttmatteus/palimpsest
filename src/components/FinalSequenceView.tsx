@@ -213,8 +213,12 @@ export function FinalSequenceView({
   const act5ThankYou = !startAtFinal && elapsedMs >= 42000 && elapsedMs < 46700;
   const act5Final = startAtFinal || elapsedMs >= 48500;
 
-  const stepY = Math.min(44, Math.max(30, (viewport.h * 0.58) / 8));
-  const columnStartY = viewport.h / 2 - stepY * 4;
+  const wordCount = data.memoryWords.length;
+  const stepY = Math.min(
+    44,
+    Math.max(30, (viewport.h * 0.58) / Math.max(1, wordCount - 1)),
+  );
+  const columnStartY = viewport.h / 2 - (stepY * (wordCount - 1)) / 2;
   const targetFontSize = viewport.w < 480 ? 17 : 20;
 
   return (

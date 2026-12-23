@@ -18,6 +18,7 @@ export type PhaseRoute =
   | '08'
   | '09'
   | '10'
+  | '11'
   | 'lacuna-01'
   | 'lacuna-02'
   | 'lacuna-03'
@@ -44,7 +45,8 @@ export const PHASE_PATHS: Record<PhaseRoute, string> = {
   '07': '/residue/',
   '08': '/lacuna/',
   '09': '/alignment/',
-  '10': '/the-last-word/',
+  '10': '/ante-vitam/',
+  '11': '/the-last-word/',
   'lacuna-01': '/lacuna/01',
   'lacuna-02': '/lacuna/02',
   'lacuna-03': '/lacuna/03',
@@ -61,7 +63,8 @@ export const PHASE_TITLES: Record<PhaseRoute, string> = {
   '07': 'REPRISE',
   '08': 'LACUNA',
   '09': 'IMPRESSION',
-  '10': 'PALIMPSEST',
+  '10': 'LIMEN',
+  '11': 'PALIMPSEST',
   'lacuna-01': 'FOLIO 01',
   'lacuna-02': 'FOLIO 02',
   'lacuna-03': 'FOLIO 03',
@@ -85,6 +88,7 @@ export const PHASE_NUMBER_BY_ROUTE: Record<number, PhaseRoute> = {
   8: '08',
   9: '09',
   10: '10',
+  11: '11',
 };
 
 export const PRIVATE_ASSETS: Record<string, PrivateAssetSpec> = {
@@ -161,6 +165,14 @@ export const PRIVATE_ASSETS: Record<string, PrivateAssetSpec> = {
     contentType: 'image/png',
     minPhase: 9,
   },
+  'limen-10': {
+    key: 'limen-10',
+    blobPathname: 'private-assets/limen-10.png',
+    localFilename: 'limen-10.png',
+    downloadName: 'limen-10.png',
+    contentType: 'image/png',
+    minPhase: 10,
+  },
   'final-distance': {
     key: 'final-distance',
     blobPathname: 'private-assets/final-distance.gif',
@@ -201,7 +213,8 @@ const PHASE_EXPECTED_HASHES: Record<string, ReadonlyArray<string>> = {
   '07': ['a32d9d7c6187886c3b750722bdae1514fc990af3bbfebdce881fe9c2ce700097'],
   '08': ['a0773c810e297e77827f23e5f142feeab462dc6974a53a51c1f898fd81649963'],
   '09': ['f105509dd1598d64d1b5fc9f737f3c1e58d1f0421bc9b22b3f1ced4b8f823586'],
-  '10': ['623c48786942ee921070856f751360bd194c8d680eafb8f22c03c21680396d70'],
+  '10': ['6749cc426d5c6b9e48e048a52513bccec39b8d63d1626fd60c436b026b22929d'],
+  '11': ['623c48786942ee921070856f751360bd194c8d680eafb8f22c03c21680396d70'],
 };
 
 const SIGNAL_02_PULSES: ReadonlyArray<readonly [number, number]> = [
@@ -281,82 +294,111 @@ const FOLIO_DATA: Record<'01' | '02' | '03' | '04', LacunaFolioPayload> = {
 const MEMORY_WORDS: ReadonlyArray<string> = [
   'survival',
   'hazelnut latte',
-  'bulgaria',
+  'Bulgaria',
   'medicine',
   'apex',
   'peach candy noct',
-  'lovers',
-  'about time',
+  'Lovers Rock',
+  'About Time',
   'safe place',
+  '06/21',
 ];
 
 const LETTER_PARAGRAPHS: ReadonlyArray<ReadonlyArray<LetterSegment>> = [
   [
-    {
-      text: "making this made me think about how much i've actually gotten to know you. it's funny because neither of us was really trying to get to know the other that deeply in the beginning. we were just two idiots racing bikes.",
-    },
+    {text: "when i first started making this, i thought the most entertaining part would be imagining you trying to figure out what the hell i'd done with each stage. but i ended up having quite a bit of "},
+    {markIsolatedWord: {mark: 'f', rest: 'un'}},
+    {text: " making it too. it was funny realizing how much we've experienced together in such a short amount of time, especially considering how it all started."},
   ],
   [
-    {text: 'somewhere between missing an '},
+    {text: "i'd joined ride storm without any particular intention, i just wanted to play for a bit. there was fox, kai, and you being all quiet in the corner. then you got a little lost during one of the laps and "},
+    {markIsolatedWord: {mark: 'o', rest: 'bviously'}},
+    {text: " i wasn't gonna miss the opportunity to tease you about it lmao."},
+  ],
+  [
+    {text: 'we started '},
+    {markIsolatedWord: {mark: 'r', rest: 'acing'}},
+    {text: ' together, i showed you where to brake, how to hit the '},
     {memoryIndex: 4, memoryText: 'apex'},
-    {text: ', '},
-    {markIsolatedWord: {mark: 'f', rest: 'inding'}},
-    {text: ' an'},
-    {mark: 'o'},
-    {text: 'ther '},
+    {text: " of a corner, and before i knew it i'd become your instructor. i genuinely enjoyed seeing your lap times improve, although i preferred it when you still couldn't overtake me."},
+  ],
+  [
+    {text: "then we ended up playing that game where you jump into the water, which i can't remember the name of rn lmao, and eventually made our way to are u lonely?"},
+  ],
+  [
+    {text: "and damn... i think that's where we really got to know each other. there was something so genuine about that conversation. we were just sitting there talking about life, sharing our experiences and getting to know a little more about each other."},
+  ],
+  [
+    {text: "pretty ironic, isn't it? meeting someone i'd end up wanting to spend time with pretty much every day in a game called are u lonely?"},
+  ],
+  [
+    {text: "i don't know exactly when i started joining games more for "},
+    {markIsolatedWord: {mark: 'y', rest: 'our'}},
+    {text: " company than for the games themselves. we started looking for "},
     {memoryIndex: 0, memoryText: 'survival'},
-    {
-      text: " game to play and talking until neither of us wanted to go to sleep, you became someone whose little habits i'd ",
-    },
-    {mark: 'r'},
-    {text: 'emember without even trying. even something as simple as a '},
+    {text: " games, trying different things, and even ended up running a restaurant together. never thought i'd spend so much time worrying about the interior of a restaurant on roblox while you were busy in the kitchen."},
+  ],
+  [
+    {text: "eventually, it mattered less what we were actually doing. we could spend hours playing something or just listen to music while doing our own things. i enjoyed it either way."},
+  ],
+  [
+    {text: "i've always found it pretty cool how similar our taste in music is. i like showing you a song and being curious about what you'll think of it. nowadays, whenever i hear "},
+    {memoryIndex: 6, memoryText: 'Lovers Rock'},
+    {text: ", i can't help but think of you."},
+  ],
+  [
+    {text: "i've also always been curious about what your life was like before we met. whenever you told me about your childhood in that little village in "},
+    {memoryIndex: 2, memoryText: 'Bulgaria'},
+    {text: ", i liked imagining what things were like there. we grew up in completely different places, had entirely different experiences, and somehow still ended up having so much in common."},
+  ],
+  [
+    {text: "then there are those conversations that don't have to be about anything particularly interesting. i like hearing about your morning, what you're doing, or what coffee you've decided to have. if i were there on "},
+    {memoryIndex: 9, memoryText: '06/21'},
+    {text: ", i'd probably show up with a "},
     {memoryIndex: 1, memoryText: 'hazelnut latte'},
+    {text: " for you before we'd even figured out what to do for the rest of the day."},
+  ],
+  [
+    {markIsolatedWord: {mark: 'o', rest: 'ne'}},
+    {text: " of the things i really admire about you is the way you speak about your experiences in "},
+    {memoryIndex: 3, memoryText: 'medicine'},
+    {text: ". hearing you talk about the elderly people and children you took care of allowed me to get to know a side of you i never would've discovered through a motorcycle race. i genuinely enjoy listening to you talk about things that mean something to you, even when you end up going completely off topic halfway through explaining something lmao."},
+  ],
+  [
+    {text: "that first time we watched a movie together still means a lot to me. i think "},
+    {memoryIndex: 7, memoryText: 'About Time'},
+    {text: " was a particularly good choice. i really enjoyed our conversation about Tim's dad and how little attention we sometimes pay to certain moments while they're happening."},
+  ],
+  [
+    {text: "and i certainly never would've imagined on that first day that i'd eventually be having conversations about "},
+    {memoryIndex: 5, memoryText: 'peach candy noct'},
+    {text: " and getting married with that quiet girl from ride storm. the amount of completely unexpected conversations we've had is honestly ridiculous."},
+  ],
+  [
+    {text: "sometimes i think about that comparison we made to Tim and Mary. mostly because a lot of the things i like about us aren't anything particularly extraordinary. they're just those ordinary days when we end up keeping each other company."},
+  ],
+  [
+    {text: 'when you called me your '},
+    {memoryIndex: 8, memoryText: 'safe place'},
+    {text: ", it made me really happy. i don't know if i ever properly told you how much that meant to me. knowing that you found someone in me you could speak openly with and simply be yourself around is something i genuinely value."},
+  ],
+  [
+    {text: "i know things are a little complicated right now, but that doesn't make any of these experiences mean any less to me. i'm really happy it was you i happened to meet that day."},
+  ],
+  [
+    {text: "while making this, i realized there were still so many things i wanted to include. some meaningful, others completely stupid, but all of them meant something simply because they were part of our story."},
+  ],
+  [
+    {text: "and i think that's what made doing all of this for you so special."},
+  ],
+  [
+    {text: "i wanted to make something that someone else might be able to solve, but only you could fully "},
+    {markIsolatedWord: {mark: 'u', rest: 'nderstand'}},
     {text: '.'},
   ],
   [
-    {text: "i've always enjoyed listening to "},
-    {mark: 'y'},
-    {text: 'ou. hearing about your childhood in '},
-    {memoryIndex: 2, memoryText: 'bulgaria'},
-    {text: ', your experiences with '},
-    {memoryIndex: 3, memoryText: 'medicine'},
-    {
-      text: " and the people you've cared for. sometimes you'd go completely off topic while explaining something, and honestly, those were some of my favourite c",
-    },
-    {mark: 'o'},
-    {text: 'nversations with you.'},
+    {text: 'something that was yours.'},
   ],
-  [
-    {
-      text: "and then there are the memories that wouldn't mean much to anyone else. ",
-    },
-    {memoryIndex: 5, memoryText: 'peach candy noct'},
-    {text: ' and our conversations about getting married. watching '},
-    {memoryIndex: 7, memoryText: 'about time'},
-    {text: ' together. the fact that '},
-    {memoryIndex: 6, memoryText: 'lovers'},
-    {text: ' rock will probably always make me think of you now.'},
-  ],
-  [
-    {text: 'i also remember you calling me your '},
-    {memoryIndex: 8, memoryText: 'safe place'},
-    {
-      text: ". i don't think i ever properly told you how much that meant to me. getting to know someone as they are, without them feeling like they need to impress you, is something i gen",
-    },
-    {mark: 'u'},
-    {text: 'inely value.'},
-  ],
-  [
-    {
-      text: "i know things are complicated right now, but that doesn't make any of those memories less meaningful to me. i'm really glad it was you i met that day.",
-    },
-  ],
-  [
-    {
-      text: "that's why i made this. i wanted to give you something that couldn't have been made for anybody else.",
-    },
-  ],
-  [{text: 'something that was yours.'}],
 ];
 
 export function getFinalSequencePayload(): FinalSequencePayload {
@@ -365,42 +407,50 @@ export function getFinalSequencePayload(): FinalSequencePayload {
     sequenceEndMs: 52000,
     constellationNodes: [
       {id: 'M', x: 88, y: 342, isAnchor: true, label: 'M.', labelDy: 24},
-      {id: '01', x: 176, y: 264, label: 'survival', wordIndex: 0, labelDy: -16},
+      {id: '01', x: 164, y: 264, label: 'survival', wordIndex: 0, labelDy: -16},
       {
         id: '02',
-        x: 256,
+        x: 239,
         y: 312,
         label: 'hazelnut latte',
         wordIndex: 1,
         labelDy: 22,
       },
-      {id: '03', x: 342, y: 204, label: 'bulgaria', wordIndex: 2, labelDy: -16},
-      {id: '04', x: 432, y: 262, label: 'medicine', wordIndex: 3, labelDy: 22},
-      {id: '05', x: 516, y: 164, label: 'apex', wordIndex: 4, labelDy: -16},
+      {id: '03', x: 315, y: 204, label: 'Bulgaria', wordIndex: 2, labelDy: -16},
+      {id: '04', x: 390, y: 262, label: 'medicine', wordIndex: 3, labelDy: 22},
+      {id: '05', x: 466, y: 164, label: 'apex', wordIndex: 4, labelDy: -16},
       {
         id: '06',
-        x: 602,
+        x: 542,
         y: 268,
         label: 'peach candy noct',
         wordIndex: 5,
         labelDy: 22,
       },
-      {id: '07', x: 682, y: 212, label: 'lovers', wordIndex: 6, labelDy: -16},
+      {id: '07', x: 617, y: 212, label: 'Lovers Rock', wordIndex: 6, labelDy: -16},
       {
         id: '08',
-        x: 762,
+        x: 693,
         y: 316,
-        label: 'about time',
+        label: 'About Time',
         wordIndex: 7,
         labelDy: 22,
       },
       {
         id: '09',
-        x: 842,
+        x: 768,
         y: 240,
         label: 'safe place',
         wordIndex: 8,
         labelDy: -16,
+      },
+      {
+        id: '10',
+        x: 844,
+        y: 300,
+        label: '06/21',
+        wordIndex: 9,
+        labelDy: 22,
       },
       {id: 'G', x: 920, y: 192, isAnchor: true, label: 'G.', labelDy: -18},
     ],
@@ -409,7 +459,7 @@ export function getFinalSequencePayload(): FinalSequencePayload {
     act2Line2: 'аз ги запомних.',
     distanceGifUrl: '/api/asset/final-distance',
     distanceStillUrl: '/api/asset/distance-windows',
-    constellationAriaLabel: 'A constellation linking eleven stars from M. to G.',
+    constellationAriaLabel: 'A constellation linking twelve stars from M. to G.',
     act4Caption1: 'съзвездие само за нас.',
     act4Caption2: 'от всичко, което можеше да се случи,',
     act4Caption3: 'радвам се, че срещнах точно теб.',
@@ -454,7 +504,7 @@ export function verifyPhaseAnswer(phase: string, rawAnswer: string): boolean {
 
 export function getNextPhaseAfter(phase: string): number | null {
   const num = Number.parseInt(phase, 10);
-  if (!Number.isInteger(num) || num < 2 || num > 9) return null;
+  if (!Number.isInteger(num) || num < 2 || num > 10) return null;
   return num + 1;
 }
 
@@ -469,7 +519,8 @@ export function parseRouteFromPathname(pathname: string): PhaseRoute | null {
   if (clean === '/07' || clean === '/residue') return '07';
   if (clean === '/08' || clean === '/lacuna') return '08';
   if (clean === '/09' || clean === '/alignment') return '09';
-  if (clean === '/10' || clean === '/the-last-word') return '10';
+  if (clean === '/10' || clean === '/ante-vitam') return '10';
+  if (clean === '/11' || clean === '/the-last-word') return '11';
   if (clean === '/lacuna/01') return 'lacuna-01';
   if (clean === '/lacuna/02') return 'lacuna-02';
   if (clean === '/lacuna/03') return 'lacuna-03';
@@ -510,8 +561,8 @@ export function resolveAuthorizedRoute(
     if (session.completed10) {
       return {
         status: 'ok',
-        route: '10',
-        canonicalPath: PHASE_PATHS['10'],
+        route: '11',
+        canonicalPath: PHASE_PATHS['11'],
       };
     }
     const fallbackRoute = getCurrentFallbackRoute(session);
@@ -588,7 +639,8 @@ export function resolveAuthorizedRoute(
     (parsed === '07' && pathname !== canonicalPath) ||
     (parsed === '08' && pathname !== canonicalPath) ||
     (parsed === '09' && pathname !== canonicalPath) ||
-    (parsed === '10' && pathname !== canonicalPath);
+    (parsed === '10' && pathname !== canonicalPath) ||
+    (parsed === '11' && pathname !== canonicalPath);
 
   if (needsCanonicalRedirect) {
     return {
@@ -819,6 +871,29 @@ export function getPhasePayload(
       };
 
     case '10':
+      return {
+        kind: 'image-form',
+        level: '10',
+        dataPhase: 'limen',
+        ariaLabel: 'Tenth threshold',
+        stageClass: 'stage limen-stage',
+        centerClass: 'center limen-center',
+        wrapInArt: false,
+        imageClass: 'limen-plate',
+        fallbackClass:
+          'limen-plate flex aspect-square items-center justify-center border border-[#841b24]/30 text-sm text-[#85817c]',
+        image: {
+          url: '/api/asset/limen-10',
+          width: 1254,
+          height: 1254,
+          alt: 'An underexposed angel beside an antique mirror, with a human reflection and a strip of film in the shadows.',
+        },
+        clue: 'EPH. V : XIII',
+        clueClass: 'clue limen-clue',
+        formClass: 'answer-form limen-form',
+      };
+
+    case '11':
       if (session.completed10 && !wantsReplay) {
         return {
           kind: 'letter',

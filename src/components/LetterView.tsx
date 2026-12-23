@@ -10,12 +10,14 @@ import {FinalSequenceView, MemoryOrigin} from './FinalSequenceView';
 type EndingMode = 'reading' | 'dissolving' | 'sequence' | 'final';
 
 interface LetterViewProps {
+  phase: string;
   payload: LetterPhasePayload;
 }
 
-export function LetterView({payload}: LetterViewProps) {
+export function LetterView({phase, payload}: LetterViewProps) {
   const articleRef = useRef<HTMLElement | null>(null);
   const timerRef = useRef<number | null>(null);
+  const envelopeTimerRef = useRef<number | null>(null);
 
   const [mode, setMode] = useState<EndingMode>(
     payload.mode === 'final' ? 'final' : 'reading',
@@ -26,20 +28,42 @@ export function LetterView({payload}: LetterViewProps) {
   const [origins, setOrigins] = useState<ReadonlyArray<MemoryOrigin> | null>(
     null,
   );
+  const [envelopeOpen, setEnvelopeOpen] = useState(
+    phase !== '11' || payload.mode === 'final',
+  );
+  const [envelopeOpening, setEnvelopeOpening] = useState(false);
 
   useEffect(() => {
     setMode(payload.mode === 'final' ? 'final' : 'reading');
     setFinalData(payload.finalSequence ?? null);
     setOrigins(null);
-  }, [payload]);
+    setEnvelopeOpen(phase !== '11' || payload.mode === 'final');
+    setEnvelopeOpening(false);
+  }, [payload, phase]);
 
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
+      if (envelopeTimerRef.current !== null) {
+        window.clearTimeout(envelopeTimerRef.current);
+      }
     };
   }, []);
+
+  const handleEnvelopeOpen = () => {
+    if (phase !== '11' || envelopeOpening || envelopeOpen) return;
+
+    setEnvelopeOpening(true);
+    const prefersReducedMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    envelopeTimerRef.current = window.setTimeout(() => {
+      setEnvelopeOpen(true);
+      setEnvelopeOpening(false);
+    }, prefersReducedMotion ? 0 : 1300);
+  };
 
   const captureMemoryOrigins = (): ReadonlyArray<MemoryOrigin> => {
     const root = articleRef.current;
@@ -102,7 +126,30 @@ export function LetterView({payload}: LetterViewProps) {
   return (
     <>
       {showLetter && (
-        <main className={`final-stage${isDissolving ? ' is-dissolving' : ''}`}>
+        <main
+          className={`final-stage${isDissolving ? ' is-dissolving' : ''}${
+            phase === '11' ? ' envelope-stage palimpsest-envelope-stage' : ''
+          }${envelopeOpen ? ' is-envelope-open' : ''}`}
+        >
+          {phase === '11' && !envelopeOpen && (
+            <button
+              type="button"
+              className={`palimpsest-envelope${envelopeOpening ? ' is-open' : ''}`}
+              aria-label={envelopeOpening ? 'Letter opening' : 'Open the letter'}
+              aria-expanded={envelopeOpening}
+              onClick={handleEnvelopeOpen}
+            >
+              <span className="env-base" aria-hidden="true" />
+              <span className="env-paper" aria-hidden="true"><span>geri,</span></span>
+              <span className="env-fold env-left" aria-hidden="true" />
+              <span className="env-fold env-right" aria-hidden="true" />
+              <span className="env-fold env-bottom" aria-hidden="true" />
+              <span className="env-flap" aria-hidden="true" />
+              <span className="env-grain" aria-hidden="true" />
+              <span className="env-ink" aria-hidden="true">geri,</span>
+              <span className="env-seal" aria-hidden="true"><span className="env-seal-mark">m.</span></span>
+            </button>
+          )}
           <div className="final-content">
             <article ref={articleRef} className="final-letter">
               {payload.greeting && <p>{payload.greeting}</p>}
@@ -150,7 +197,7 @@ export function LetterView({payload}: LetterViewProps) {
 
             <div className="final-form-wrap">
               <AnswerForm
-                phase="10"
+                phase={phase}
                 disabled={isDissolving}
                 onSuccess={handleSuccess}
               />

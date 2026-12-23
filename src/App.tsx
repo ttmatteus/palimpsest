@@ -1,6 +1,8 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {FakeElevenTransition} from './components/FakeElevenTransition';
 import {PhaseRenderer} from './components/PhaseRenderer';
-import type {PhaseApiResponse} from './types';
+import type {FakeTransitionPayload, PhaseApiResponse} from './types';
+import {unlockTransitionAudio} from './utils/transitionAudio';
 
 type LoadState =
   | {status: 'loading'}
@@ -10,6 +12,11 @@ type LoadState =
 
 export default function App() {
   const [state, setState] = useState<LoadState>({status: 'loading'});
+  const [pendingFake, setPendingFake] = useState<{
+    nextPath: string;
+    data: FakeTransitionPayload;
+  } | null>(null);
+  const [revealLetterFromBlur, setRevealLetterFromBlur] = useState(false);
   const phaseCommentRef = useRef<Comment | null>(null);
 
   const loadPath = useCallback(
@@ -105,7 +112,19 @@ export default function App() {
   }, [state]);
 
   const handleAdvance = useCallback(
-    (nextPath: string) => {
+    (nextPath: string, fakeTransition?: FakeTransitionPayload) => {
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+      if (fakeTransition && !prefersReducedMotion) {
+        unlockTransitionAudio();
+        setPendingFake({nextPath, data: fakeTransition});
+        return;
+      }
+
+      setPendingFake(null);
+      setRevealLetterFromBlur(false);
       if (window.location.pathname !== nextPath) {
         window.history.pushState({}, '', nextPath);
       }
@@ -113,6 +132,22 @@ export default function App() {
     },
     [loadPath],
   );
+
+  const handleFakeComplete = useCallback(() => {
+    if (!pendingFake) return;
+    const {nextPath} = pendingFake;
+    setRevealLetterFromBlur(true);
+    setState({status: 'loading'});
+    setPendingFake(null);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    void loadPath(nextPath, '', true);
+  }, [pendingFake, loadPath]);
+
+  const handleRevealComplete = useCallback(() => {
+    setRevealLetterFromBlur(false);
+  }, []);
 
   if (state.status === 'loading') {
     return <div className="relative min-h-screen w-full bg-[#020202]" />;
@@ -134,12 +169,25 @@ export default function App() {
     );
   }
 
+  if (pendingFake) {
+    return (
+      <div className="relative min-h-screen w-full bg-[#000000]">
+        <FakeElevenTransition
+          data={pendingFake.data}
+          onComplete={handleFakeComplete}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="relative min-h-screen w-full bg-[#020202]">
       <PhaseRenderer
         route={state.data.route}
         payload={state.data.payload}
         onAdvance={handleAdvance}
+        revealLetterFromBlur={revealLetterFromBlur}
+        onRevealComplete={handleRevealComplete}
       />
     </div>
   );

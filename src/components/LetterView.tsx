@@ -4,6 +4,10 @@ import type {
   LetterPhasePayload,
   VerifyApiResponse,
 } from '../types';
+import {
+  playEnvelopeOpenAudio,
+  preloadEnvelopeAudio,
+} from '../utils/envelopeAudio';
 import {AnswerForm} from './AnswerForm';
 import {FinalSequenceView, MemoryOrigin} from './FinalSequenceView';
 
@@ -12,9 +16,16 @@ type EndingMode = 'reading' | 'dissolving' | 'sequence' | 'final';
 interface LetterViewProps {
   phase: string;
   payload: LetterPhasePayload;
+  revealFromBlur?: boolean;
+  onRevealComplete?: () => void;
 }
 
-export function LetterView({phase, payload}: LetterViewProps) {
+export function LetterView({
+  phase,
+  payload,
+  revealFromBlur = false,
+  onRevealComplete,
+}: LetterViewProps) {
   const articleRef = useRef<HTMLElement | null>(null);
   const timerRef = useRef<number | null>(null);
   const envelopeTimerRef = useRef<number | null>(null);
@@ -32,6 +43,12 @@ export function LetterView({phase, payload}: LetterViewProps) {
     phase !== '11' || payload.mode === 'final',
   );
   const [envelopeOpening, setEnvelopeOpening] = useState(false);
+  const [isEnvelopeRevealing, setIsEnvelopeRevealing] = useState(
+    revealFromBlur && phase === '11' && payload.mode !== 'final',
+  );
+  const revealDoneRef = useRef(false);
+  const onRevealCompleteRef = useRef(onRevealComplete);
+  onRevealCompleteRef.current = onRevealComplete;
 
   useEffect(() => {
     setMode(payload.mode === 'final' ? 'final' : 'reading');
@@ -40,6 +57,29 @@ export function LetterView({phase, payload}: LetterViewProps) {
     setEnvelopeOpen(phase !== '11' || payload.mode === 'final');
     setEnvelopeOpening(false);
   }, [payload, phase]);
+
+  useEffect(() => {
+    if (!revealFromBlur || phase !== '11' || payload.mode === 'final') {
+      setIsEnvelopeRevealing(false);
+      return;
+    }
+    revealDoneRef.current = false;
+    setIsEnvelopeRevealing(true);
+    const fallbackId = window.setTimeout(() => {
+      if (!revealDoneRef.current) {
+        revealDoneRef.current = true;
+        setIsEnvelopeRevealing(false);
+        onRevealCompleteRef.current?.();
+      }
+    }, 4200);
+    return () => window.clearTimeout(fallbackId);
+  }, [revealFromBlur, phase, payload.mode]);
+
+  useEffect(() => {
+    if (phase === '11' && payload.mode !== 'final' && payload.envelopeAudio) {
+      void preloadEnvelopeAudio(payload.envelopeAudio);
+    }
+  }, [phase, payload.mode, payload.envelopeAudio]);
 
   useEffect(() => {
     return () => {
@@ -52,9 +92,19 @@ export function LetterView({phase, payload}: LetterViewProps) {
     };
   }, []);
 
+  const handleRevealEnd = (event: React.AnimationEvent<HTMLButtonElement>) => {
+    if (event.animationName !== 'envelopeBlurReveal') return;
+    if (!revealDoneRef.current) {
+      revealDoneRef.current = true;
+      setIsEnvelopeRevealing(false);
+      onRevealCompleteRef.current?.();
+    }
+  };
+
   const handleEnvelopeOpen = () => {
     if (phase !== '11' || envelopeOpening || envelopeOpen) return;
 
+    playEnvelopeOpenAudio();
     setEnvelopeOpening(true);
     const prefersReducedMotion = window.matchMedia?.(
       '(prefers-reduced-motion: reduce)',
@@ -134,10 +184,13 @@ export function LetterView({phase, payload}: LetterViewProps) {
           {phase === '11' && !envelopeOpen && (
             <button
               type="button"
-              className={`palimpsest-envelope${envelopeOpening ? ' is-open' : ''}`}
+              className={`palimpsest-envelope${envelopeOpening ? ' is-open' : ''}${
+                isEnvelopeRevealing ? ' is-blur-reveal' : ''
+              }`}
               aria-label={envelopeOpening ? 'Letter opening' : 'Open the letter'}
               aria-expanded={envelopeOpening}
               onClick={handleEnvelopeOpen}
+              onAnimationEnd={handleRevealEnd}
             >
               <span className="env-base" aria-hidden="true" />
               <span className="env-paper" aria-hidden="true"><span>geri,</span></span>

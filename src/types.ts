@@ -133,6 +133,10 @@ export interface LetterPhasePayload {
   signature?: string;
   memoryWords?: ReadonlyArray<string>;
   finalSequence?: FinalSequencePayload;
+  envelopeAudio?: {
+    sealUrl: string;
+    paperUrl: string;
+  };
 }
 
 export type PhasePayload =
@@ -152,10 +156,30 @@ export interface PhaseApiResponse {
   payload?: PhasePayload;
 }
 
+export interface InterludeBeatPayload {
+  imageUrl: string;
+  line: string;
+  alt: string;
+}
+
+export interface FakeTransitionPayload {
+  level: string;
+  tabTitle: string;
+  clue: string;
+  phrases: ReadonlyArray<string>;
+  audio?: {
+    glitchUrl: string;
+    cutUrl: string;
+    interludeUrl?: string;
+  };
+  interlude?: ReadonlyArray<InterludeBeatPayload>;
+}
+
 export interface VerifyApiResponse {
   ok: boolean;
   message?: string;
   nextPath?: string;
   completed10?: boolean;
   finalSequence?: FinalSequencePayload;
+  fakeTransition?: FakeTransitionPayload;
 }

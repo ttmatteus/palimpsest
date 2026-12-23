@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {
   AudioPlatePhasePayload,
+  FakeTransitionPayload,
   ImageFormPhasePayload,
   LacunaFolioPayload,
   LacunaPhasePayload,
@@ -276,7 +277,7 @@ function ImageFormView({
 }: {
   phase: string;
   payload: ImageFormPhasePayload;
-  onAdvance: (nextPath: string) => void;
+  onAdvance: (nextPath: string, fakeTransition?: FakeTransitionPayload) => void;
 }) {
   const [imageError, setImageError] = useState(false);
 
@@ -315,7 +316,9 @@ function ImageFormView({
           phase={phase}
           className={payload.formClass}
           onSuccess={(result) => {
-            if (result.nextPath) onAdvance(result.nextPath);
+            if (result.nextPath) {
+              onAdvance(result.nextPath, result.fakeTransition);
+            }
           }}
         />
       </section>
@@ -444,10 +447,18 @@ function LacunaFolioView({payload}: {payload: LacunaFolioPayload}) {
 interface PhaseRendererProps {
   route: string;
   payload: PhasePayload;
-  onAdvance: (nextPath: string) => void;
+  onAdvance: (nextPath: string, fakeTransition?: FakeTransitionPayload) => void;
+  revealLetterFromBlur?: boolean;
+  onRevealComplete?: () => void;
 }
 
-export function PhaseRenderer({route, payload, onAdvance}: PhaseRendererProps) {
+export function PhaseRenderer({
+  route,
+  payload,
+  onAdvance,
+  revealLetterFromBlur = false,
+  onRevealComplete,
+}: PhaseRendererProps) {
   switch (payload.kind) {
     case 'threshold':
       return <ThresholdView key={route} payload={payload} />;
@@ -490,6 +501,14 @@ export function PhaseRenderer({route, payload, onAdvance}: PhaseRendererProps) {
     case 'lacuna-folio':
       return <LacunaFolioView key={route} payload={payload} />;
     case 'letter':
-      return <LetterView key={route} phase={route} payload={payload} />;
+      return (
+        <LetterView
+          key={route}
+          phase={route}
+          payload={payload}
+          revealFromBlur={revealLetterFromBlur && payload.mode === 'reading'}
+          onRevealComplete={onRevealComplete}
+        />
+      );
   }
 }

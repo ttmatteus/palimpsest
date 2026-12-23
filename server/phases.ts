@@ -173,6 +173,94 @@ export const PRIVATE_ASSETS: Record<string, PrivateAssetSpec> = {
     contentType: 'image/png',
     minPhase: 10,
   },
+  'transition-glitch': {
+    key: 'transition-glitch',
+    blobPathname: 'private-assets/transition-glitch.mp3',
+    localFilename: 'transition-glitch.mp3',
+    downloadName: 'transition-glitch.mp3',
+    contentType: 'audio/mpeg',
+    minPhase: 10,
+  },
+  'transition-cut': {
+    key: 'transition-cut',
+    blobPathname: 'private-assets/transition-cut.mp3',
+    localFilename: 'transition-cut.mp3',
+    downloadName: 'transition-cut.mp3',
+    contentType: 'audio/mpeg',
+    minPhase: 10,
+  },
+  'transition-interlude': {
+    key: 'transition-interlude',
+    blobPathname: 'private-assets/transition-interlude.mp3',
+    localFilename: 'transition-interlude.mp3',
+    downloadName: 'transition-interlude.mp3',
+    contentType: 'audio/mpeg',
+    minPhase: 10,
+  },
+  'nature-01': {
+    key: 'nature-01',
+    blobPathname: 'private-assets/nature-01.jpg',
+    localFilename: 'nature-01.jpg',
+    downloadName: 'nature-01.jpg',
+    contentType: 'image/jpeg',
+    minPhase: 10,
+  },
+  'nature-02': {
+    key: 'nature-02',
+    blobPathname: 'private-assets/nature-02.jpg',
+    localFilename: 'nature-02.jpg',
+    downloadName: 'nature-02.jpg',
+    contentType: 'image/jpeg',
+    minPhase: 10,
+  },
+  'nature-03': {
+    key: 'nature-03',
+    blobPathname: 'private-assets/nature-03.jpg',
+    localFilename: 'nature-03.jpg',
+    downloadName: 'nature-03.jpg',
+    contentType: 'image/jpeg',
+    minPhase: 10,
+  },
+  'nature-04': {
+    key: 'nature-04',
+    blobPathname: 'private-assets/nature-04.jpg',
+    localFilename: 'nature-04.jpg',
+    downloadName: 'nature-04.jpg',
+    contentType: 'image/jpeg',
+    minPhase: 10,
+  },
+  'nature-05': {
+    key: 'nature-05',
+    blobPathname: 'private-assets/nature-05.jpg',
+    localFilename: 'nature-05.jpg',
+    downloadName: 'nature-05.jpg',
+    contentType: 'image/jpeg',
+    minPhase: 10,
+  },
+  'nature-06': {
+    key: 'nature-06',
+    blobPathname: 'private-assets/nature-06.jpg',
+    localFilename: 'nature-06.jpg',
+    downloadName: 'nature-06.jpg',
+    contentType: 'image/jpeg',
+    minPhase: 10,
+  },
+  'envelope-seal': {
+    key: 'envelope-seal',
+    blobPathname: 'private-assets/envelope-seal.mp3',
+    localFilename: 'envelope-seal.mp3',
+    downloadName: 'envelope-seal.mp3',
+    contentType: 'audio/mpeg',
+    minPhase: 11,
+  },
+  'envelope-paper': {
+    key: 'envelope-paper',
+    blobPathname: 'private-assets/envelope-paper.mp3',
+    localFilename: 'envelope-paper.mp3',
+    downloadName: 'envelope-paper.mp3',
+    contentType: 'audio/mpeg',
+    minPhase: 11,
+  },
   'final-distance': {
     key: 'final-distance',
     blobPathname: 'private-assets/final-distance.gif',
@@ -471,6 +559,57 @@ export function getFinalSequencePayload(): FinalSequencePayload {
     act5ThankYou: 'благодаря ти, че ми позволи да те опозная.',
     declaration: 'обичам те, гери.',
     signature: '— matt',
+  };
+}
+
+export function getFakeTransitionPayload() {
+  return {
+    level: '11',
+    tabTitle: 'COLOPHON',
+    clue: 'nothing left to uncover.',
+    phrases: [
+      'index out of order.',
+      'there is no next plate.',
+      'no more riddles.',
+      "i didn't make this for you to solve.",
+    ],
+    audio: {
+      glitchUrl: '/api/asset/transition-glitch',
+      cutUrl: '/api/asset/transition-cut',
+      interludeUrl: '/api/asset/transition-interlude',
+    },
+    interlude: [
+      {
+        imageUrl: '/api/asset/nature-01',
+        line: 'everything living learns to bend toward light.',
+        alt: 'Dark forest canopy reaching toward a pale overcast sky.',
+      },
+      {
+        imageUrl: '/api/asset/nature-02',
+        line: 'stone breaks. seasons forget their names.',
+        alt: 'Weathered gothic stone angel standing in soft rain.',
+      },
+      {
+        imageUrl: '/api/asset/nature-03',
+        line: 'nothing stays the way it was first made.',
+        alt: 'Still dark lake dissolving into thick silver fog.',
+      },
+      {
+        imageUrl: '/api/asset/nature-04',
+        line: 'even language wears thin if you hold it too long.',
+        alt: 'Wilted dark rose and fallen petals on cracked wet slate.',
+      },
+      {
+        imageUrl: '/api/asset/nature-05',
+        line: 'love is not the proof that things survive.',
+        alt: 'Close-up of carved antique marble angel wings and folded hands.',
+      },
+      {
+        imageUrl: '/api/asset/nature-06',
+        line: 'it is what makes staying worth it anyway.',
+        alt: 'Soft beam of evening light breaking through dark clouds over cypress trees.',
+      },
+    ],
   };
 }
 
@@ -908,6 +1047,10 @@ export function getPhasePayload(
         paragraphs: LETTER_PARAGRAPHS,
         signature: '— matt',
         memoryWords: MEMORY_WORDS,
+        envelopeAudio: {
+          sealUrl: '/api/asset/envelope-seal',
+          paperUrl: '/api/asset/envelope-paper',
+        },
       };
 
     case 'lacuna-01':

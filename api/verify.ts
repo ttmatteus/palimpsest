@@ -5,6 +5,7 @@ import {
   sendJson,
 } from '../server/http.js';
 import {
+  getFakeTransitionPayload,
   getFinalSequencePayload,
   getNextPhaseAfter,
   PHASE_NUMBER_BY_ROUTE,
@@ -109,6 +110,7 @@ export default async function handler(
     ok: true,
     message: 'received.',
     nextPath: PHASE_PATHS[nextRoute],
+    ...(phase === '10' ? {fakeTransition: getFakeTransitionPayload()} : {}),
   };
   sendJson(res, 200, success);
 }

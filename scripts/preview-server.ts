@@ -7,6 +7,11 @@ import pageHandler from '../api/page.js';
 import phaseHandler from '../api/phase.js';
 import robotsHandler from '../api/robots.js';
 import verifyHandler from '../api/verify.js';
+import {renderPhaseHtml} from '../server/html.js';
+import {
+  getFakeTransitionPayload,
+  PHASE_PATHS,
+} from '../server/phases.js';
 import {serializeSessionCookie} from '../server/session.js';
 import type {SessionData} from '../server/types.js';
 
@@ -38,6 +43,27 @@ app.get('/__preview/final', (req, res) => {
   };
   res.setHeader('Set-Cookie', serializeSessionCookie(previewSession, req));
   res.redirect('/the-last-word/');
+});
+
+app.get('/__preview/fake', async (req, res) => {
+  const previewSession: SessionData = {
+    v: 1,
+    maxPhase: 11,
+    completed10: false,
+    iat: Math.floor(Date.now() / 1000),
+  };
+  res.setHeader('Set-Cookie', serializeSessionCookie(previewSession, req));
+  const html = await renderPhaseHtml('10');
+  const bootstrap = JSON.stringify({
+    nextPath: PHASE_PATHS['11'],
+    data: getFakeTransitionPayload(),
+  }).replace(/</g, '\\u003c');
+  const injected = html.replace(
+    '</head>',
+    `    <script>window.__PALIMPSEST_PREVIEW_FAKE__ = ${bootstrap};</script>\n  </head>`,
+  );
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('html').send(injected);
 });
 
 app.get('/__preview/letter', (req, res) => {

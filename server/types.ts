@@ -177,6 +177,7 @@ export interface FakeTransitionPayload {
   tabTitle: string;
   clue: string;
   phrases: ReadonlyArray<string>;
+  phraseImages?: ReadonlyArray<string>;
   audio?: {
     glitchUrl: string;
     cutUrl: string;

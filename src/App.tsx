@@ -11,11 +11,23 @@ type LoadState =
   | {status: 'error'};
 
 export default function App() {
+  const previewFake =
+    typeof window !== 'undefined'
+      ? (
+          window as Window & {
+            __PALIMPSEST_PREVIEW_FAKE__?: {
+              nextPath: string;
+              data: FakeTransitionPayload;
+            };
+          }
+        ).__PALIMPSEST_PREVIEW_FAKE__
+      : undefined;
   const [state, setState] = useState<LoadState>({status: 'loading'});
   const [pendingFake, setPendingFake] = useState<{
     nextPath: string;
     data: FakeTransitionPayload;
-  } | null>(null);
+  } | null>(() => previewFake ?? null);
+  const skipInitialLoadRef = useRef(Boolean(previewFake));
   const [revealLetterFromBlur, setRevealLetterFromBlur] = useState(false);
   const phaseCommentRef = useRef<Comment | null>(null);
 
@@ -69,6 +81,7 @@ export default function App() {
   );
 
   useEffect(() => {
+    if (skipInitialLoadRef.current) return;
     void loadPath(window.location.pathname, window.location.search, true);
   }, [loadPath]);
 
@@ -149,6 +162,17 @@ export default function App() {
     setRevealLetterFromBlur(false);
   }, []);
 
+  if (pendingFake) {
+    return (
+      <div className="relative min-h-screen w-full bg-[#000000]">
+        <FakeElevenTransition
+          data={pendingFake.data}
+          onComplete={handleFakeComplete}
+        />
+      </div>
+    );
+  }
+
   if (state.status === 'loading') {
     return <div className="relative min-h-screen w-full bg-[#020202]" />;
   }
@@ -166,17 +190,6 @@ export default function App() {
       <main className="relative flex min-h-screen w-full items-center justify-center bg-[#020202] text-[#85817c]">
         <span className="text-[13px] tracking-[0.15em]">unavailable.</span>
       </main>
-    );
-  }
-
-  if (pendingFake) {
-    return (
-      <div className="relative min-h-screen w-full bg-[#000000]">
-        <FakeElevenTransition
-          data={pendingFake.data}
-          onComplete={handleFakeComplete}
-        />
-      </div>
     );
   }
 

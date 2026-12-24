@@ -217,9 +217,14 @@ export function FakeElevenTransition({
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
-  // Preload both ElevenLabs audio files and all dark nature/angel collages silently during calm/glitch
+  // Preload both ElevenLabs audio files and all scene collages silently during calm/glitch
   useEffect(() => {
     void preloadTransitionAudio(data.audio);
+    for (const imageUrl of data.phraseImages ?? []) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = imageUrl;
+    }
     for (const beat of interlude) {
       const img = new Image();
       img.decoding = 'async';
@@ -229,7 +234,7 @@ export function FakeElevenTransition({
       stopGlitchAudio();
       stopInterludeAudio();
     };
-  }, [data.audio, interlude]);
+  }, [data.audio, data.phraseImages, interlude]);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -241,13 +246,36 @@ export function FakeElevenTransition({
   }, [data.tabTitle]);
 
   useEffect(() => {
-    const onVisibility = () => {
+    const handleVisibility = () => {
       const hidden = document.hidden;
       setIsTabHidden(hidden);
       setTransitionAudioPaused(hidden);
     };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
+
+  useEffect(() => {
+    const handleUnlock = () => unlockTransitionAudio();
+    let lastMoveAttempt = 0;
+    const handleMove = () => {
+      const now = performance.now();
+      if (now - lastMoveAttempt < 200) return;
+      lastMoveAttempt = now;
+      unlockTransitionAudio();
+    };
+    window.addEventListener('pointerdown', handleUnlock, {passive: true});
+    window.addEventListener('keydown', handleUnlock);
+    window.addEventListener('touchstart', handleUnlock, {passive: true});
+    window.addEventListener('pointermove', handleMove, {passive: true});
+    window.addEventListener('mousemove', handleMove, {passive: true});
+    return () => {
+      window.removeEventListener('pointerdown', handleUnlock);
+      window.removeEventListener('keydown', handleUnlock);
+      window.removeEventListener('touchstart', handleUnlock);
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('mousemove', handleMove);
+    };
   }, []);
 
   useEffect(() => {
@@ -398,27 +426,34 @@ export function FakeElevenTransition({
 
       drawCanvas(ms, burst, progress, inInterlude);
 
-      if (ms >= CALM_END_MS && !glitchAudioStartedRef.current) {
+      if (
+        ms >= CALM_END_MS &&
+        ms < GLITCH_END_MS &&
+        !glitchAudioStartedRef.current &&
+        startGlitchAudio()
+      ) {
         glitchAudioStartedRef.current = true;
-        startGlitchAudio();
       }
 
       if (inGlitch && ms < POWER_CUT_TRIGGER_MS) {
         setGlitchAudioIntensity(burst?.intensity ?? 0, mutedBlink);
       }
 
-      if (ms >= POWER_CUT_TRIGGER_MS && !cutAudioPlayedRef.current) {
+      if (
+        ms >= POWER_CUT_TRIGGER_MS &&
+        ms < BLACKOUT_END_MS &&
+        !cutAudioPlayedRef.current &&
+        playPowerCutAudio()
+      ) {
         cutAudioPlayedRef.current = true;
-        playPowerCutAudio();
       }
 
       if (
-        interlude.length > 0 &&
-        ms >= BLACKOUT_END_MS &&
-        !interludeAudioStartedRef.current
+        inInterlude &&
+        !interludeAudioStartedRef.current &&
+        startInterludeAudio(interludeDurationMs)
       ) {
         interludeAudioStartedRef.current = true;
-        startInterludeAudio(interludeDurationMs);
       }
 
       if (ms >= totalDurationMs) {
@@ -473,6 +508,10 @@ export function FakeElevenTransition({
     activePhraseIndex >= 0 ? data.phrases[activePhraseIndex] : null;
   const activePhraseBeat =
     activePhraseIndex >= 0 ? PHRASE_BEATS[activePhraseIndex] : null;
+  const activePhraseImage =
+    activePhraseIndex >= 0
+      ? (data.phraseImages?.[activePhraseIndex] ?? null)
+      : null;
 
   const frameSeed = Math.floor(elapsedMs / 28);
   const displayedLevel =
@@ -523,6 +562,17 @@ export function FakeElevenTransition({
 
   const renderFrameContent = (isGhost: boolean) => (
     <>
+      {activePhraseImage && (
+        <img
+          className="fake11-phrase-scene"
+          src={activePhraseImage}
+          alt={isGhost ? '' : (activePhraseText ?? '')}
+          aria-hidden={isGhost ? true : undefined}
+          decoding="async"
+          draggable={false}
+        />
+      )}
+
       {elapsedMs < 9600 && (
         <div className="fake11-topline-wrap">
           <PhaseTopline level={displayedLevel} />
@@ -593,7 +643,7 @@ export function FakeElevenTransition({
           </div>
         )}
 
-        {activePhraseText && activePhraseBeat && (
+        {activePhraseText && activePhraseBeat && !activePhraseImage && (
           <p
             className={`fake11-phrase${
               activePhraseBeat.mono ? ' is-mono' : ' is-editorial'
@@ -623,7 +673,7 @@ export function FakeElevenTransition({
       {!isBlackout && !inInterlude && (
         <>
           <div
-            className="fake11-frame"
+            className={`fake11-frame${activePhraseImage ? ' has-scene' : ''}`}
             style={frameTransform ? {transform: frameTransform} : undefined}
           >
             {renderFrameContent(false)}
@@ -632,7 +682,9 @@ export function FakeElevenTransition({
           {sliceStrips.map((strip, idx) => (
             <div
               key={idx}
-              className="fake11-frame fake11-slice-layer"
+              className={`fake11-frame fake11-slice-layer${
+                activePhraseImage ? ' has-scene' : ''
+              }`}
               aria-hidden="true"
               style={{
                 clipPath: strip.clipPath,

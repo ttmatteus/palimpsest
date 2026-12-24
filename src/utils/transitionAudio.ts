@@ -124,17 +124,14 @@ export function setTransitionAudioPaused(paused: boolean): void {
   }
 }
 
-export function startGlitchAudio(): void {
+export function startGlitchAudio(): boolean {
   const ctx = store.ctx;
   const buf = store.buffers.glitch;
-  if (!ctx || !buf) return;
+  if (!ctx || !buf || ctx.state !== 'running') return false;
 
   stopGlitchAudio();
 
   try {
-    if (ctx.state === 'suspended') {
-      void ctx.resume().catch(() => {});
-    }
     const master = getMasterBus(ctx);
     const source = ctx.createBufferSource();
     const presence = ctx.createBiquadFilter();
@@ -172,8 +169,9 @@ export function startGlitchAudio(): void {
     store.glitchSource = source;
     store.glitchGain = envelopeGain;
     store.glitchBurstGain = burstGain;
+    return true;
   } catch {
-    // Ignore playback errors
+    return false;
   }
 }
 
@@ -226,15 +224,12 @@ export function stopGlitchAudio(): void {
   }
 }
 
-export function playPowerCutAudio(): void {
+export function playPowerCutAudio(): boolean {
   stopGlitchAudio();
   const ctx = store.ctx;
-  if (!ctx) return;
+  if (!ctx || ctx.state !== 'running') return false;
 
   try {
-    if (ctx.state === 'suspended') {
-      void ctx.resume().catch(() => {});
-    }
     const now = ctx.currentTime;
     const master = getMasterBus(ctx);
 
@@ -274,22 +269,20 @@ export function playPowerCutAudio(): void {
     subGain.connect(master);
     subOsc.start(now);
     subOsc.stop(now + 0.23);
+    return true;
   } catch {
-    // Ignore playback errors
+    return false;
   }
 }
 
 // Plays the uploaded 30s felt piano + vinyl crackle + distant rain track across the collage interlude
-export function startInterludeAudio(durationMs = 30000): void {
+export function startInterludeAudio(durationMs = 30000): boolean {
   stopInterludeAudio();
   const ctx = store.ctx;
   const buf = store.buffers.interlude;
-  if (!ctx || !buf) return;
+  if (!ctx || !buf || ctx.state !== 'running') return false;
 
   try {
-    if (ctx.state === 'suspended') {
-      void ctx.resume().catch(() => {});
-    }
     const master = getMasterBus(ctx);
     const source = ctx.createBufferSource();
     const gain = ctx.createGain();
@@ -316,8 +309,9 @@ export function startInterludeAudio(durationMs = 30000): void {
 
     store.interludeSource = source;
     store.interludeGain = gain;
+    return true;
   } catch {
-    // Ignore playback errors
+    return false;
   }
 }
 

@@ -28,7 +28,11 @@ export default function App() {
     data: FakeTransitionPayload;
   } | null>(() => previewFake ?? null);
   const skipInitialLoadRef = useRef(Boolean(previewFake));
-  const [revealLetterFromBlur, setRevealLetterFromBlur] = useState(false);
+  const [revealLetterFromBlur, setRevealLetterFromBlur] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).has('reveal'),
+  );
   const phaseCommentRef = useRef<Comment | null>(null);
 
   const loadPath = useCallback(
@@ -124,6 +128,14 @@ export default function App() {
     phaseCommentRef.current = comment;
   }, [state]);
 
+  const reloadToPath = useCallback((nextPath: string, reveal = false) => {
+    const target = new URL(nextPath, window.location.origin);
+    if (reveal) {
+      target.searchParams.set('reveal', '1');
+    }
+    window.location.assign(`${target.pathname}${target.search}${target.hash}`);
+  }, []);
+
   const handleAdvance = useCallback(
     (nextPath: string, fakeTransition?: FakeTransitionPayload) => {
       const prefersReducedMotion =
@@ -138,28 +150,25 @@ export default function App() {
 
       setPendingFake(null);
       setRevealLetterFromBlur(false);
-      if (window.location.pathname !== nextPath) {
-        window.history.pushState({}, '', nextPath);
-      }
-      void loadPath(nextPath, '', true);
+      reloadToPath(nextPath);
     },
-    [loadPath],
+    [reloadToPath],
   );
 
   const handleFakeComplete = useCallback(() => {
     if (!pendingFake) return;
     const {nextPath} = pendingFake;
-    setRevealLetterFromBlur(true);
-    setState({status: 'loading'});
     setPendingFake(null);
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
-    }
-    void loadPath(nextPath, '', true);
-  }, [pendingFake, loadPath]);
+    reloadToPath(nextPath, true);
+  }, [pendingFake, reloadToPath]);
 
   const handleRevealComplete = useCallback(() => {
     setRevealLetterFromBlur(false);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('reveal')) {
+      url.searchParams.delete('reveal');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    }
   }, []);
 
   if (pendingFake) {

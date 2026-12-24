@@ -410,15 +410,29 @@ async function main() {
     const gifUnlocked = await req('/api/asset/final-distance', {cookie: p10DoneCookie});
     assert(gifUnlocked.res.status === 200, 'final-distance.gif returns 200 after Phase 10 completion');
     const replayAfterSolve = await (await req('/api/phase?path=/the-last-word/&replay=1', {cookie: p10DoneCookie})).res.json() as {
-      payload: {mode: string};
+      payload: {mode: string; openEnvelope?: boolean};
     };
-    assert(replayAfterSolve.payload.mode === 'reading', '?replay works legitimately after Phase 11 completion');
+    assert(
+      replayAfterSolve.payload.mode === 'reading' && replayAfterSolve.payload.openEnvelope === true,
+      '?replay works legitimately after Phase 11 completion and opens the letter directly',
+    );
     const finalAfterSolve = await (await req('/api/phase?path=/the-last-word/', {cookie: p10DoneCookie})).res.json() as {
-      payload: {mode: string; finalSequence?: {declaration: string; rabbitLoopUrl: string}};
+      payload: {
+        mode: string;
+        finalSequence?: {
+          declaration: string;
+          rabbitLoopUrl: string;
+          letterReplayUrl: string;
+        };
+      };
     };
     assert(
       finalAfterSolve.payload.mode === 'final' && finalAfterSolve.payload.finalSequence?.declaration === 'обичам те, гери.',
       'Phase 11 after completion serves FinalSequence',
+    );
+    assert(
+      finalAfterSolve.payload.finalSequence?.letterReplayUrl === '/the-last-word/?replay',
+      'FinalSequence payload includes the letter replay URL',
     );
     const rabbitLocked = await req('/api/asset/rabbit-loop', {
       cookie: makeCookie({v: 1, maxPhase: 11, completed10: false, iat: 1}),

@@ -569,6 +569,7 @@ export function getFinalSequencePayload(): FinalSequencePayload {
     declaration: 'обичам те, гери.',
     signature: '— matt',
     rabbitLoopUrl: '/api/asset/rabbit-loop',
+    letterReplayUrl: '/the-last-word/?replay',
   };
 }
 
@@ -1057,6 +1058,7 @@ export function getPhasePayload(
         paragraphs: LETTER_PARAGRAPHS,
         signature: '— matt',
         memoryWords: MEMORY_WORDS,
+        ...(wantsReplay ? {openEnvelope: true} : {}),
         envelopeAudio: {
           sealUrl: '/api/asset/envelope-seal',
           paperUrl: '/api/asset/envelope-paper',

@@ -124,6 +124,7 @@ export interface FinalSequencePayload {
   declaration: string;
   signature: string;
   rabbitLoopUrl: string;
+  letterReplayUrl: string;
 }
 
 export interface LetterPhasePayload {
@@ -134,6 +135,7 @@ export interface LetterPhasePayload {
   signature?: string;
   memoryWords?: ReadonlyArray<string>;
   finalSequence?: FinalSequencePayload;
+  openEnvelope?: boolean;
   envelopeAudio?: {
     sealUrl: string;
     paperUrl: string;

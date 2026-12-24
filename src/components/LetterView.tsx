@@ -40,7 +40,9 @@ export function LetterView({
     null,
   );
   const [envelopeOpen, setEnvelopeOpen] = useState(
-    phase !== '11' || payload.mode === 'final',
+    phase !== '11' ||
+      payload.mode === 'final' ||
+      Boolean(payload.openEnvelope),
   );
   const [envelopeOpening, setEnvelopeOpening] = useState(false);
   const [isEnvelopeRevealing, setIsEnvelopeRevealing] = useState(
@@ -54,7 +56,11 @@ export function LetterView({
     setMode(payload.mode === 'final' ? 'final' : 'reading');
     setFinalData(payload.finalSequence ?? null);
     setOrigins(null);
-    setEnvelopeOpen(phase !== '11' || payload.mode === 'final');
+    setEnvelopeOpen(
+      phase !== '11' ||
+        payload.mode === 'final' ||
+        Boolean(payload.openEnvelope),
+    );
     setEnvelopeOpening(false);
   }, [payload, phase]);
 
@@ -76,10 +82,15 @@ export function LetterView({
   }, [revealFromBlur, phase, payload.mode]);
 
   useEffect(() => {
-    if (phase === '11' && payload.mode !== 'final' && payload.envelopeAudio) {
+    if (
+      phase === '11' &&
+      payload.mode !== 'final' &&
+      !payload.openEnvelope &&
+      payload.envelopeAudio
+    ) {
       void preloadEnvelopeAudio(payload.envelopeAudio);
     }
-  }, [phase, payload.mode, payload.envelopeAudio]);
+  }, [phase, payload.mode, payload.openEnvelope, payload.envelopeAudio]);
 
   useEffect(() => {
     return () => {

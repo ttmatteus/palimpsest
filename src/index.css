@@ -1743,6 +1743,40 @@
   background: #000000;
 }
 
+.cine-replay-letter {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 12px 10px;
+  pointer-events: auto;
+  font-size: clamp(12px, 1.5vw, 13px);
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: #827e78;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(130, 126, 120, 0.45);
+  text-underline-offset: 4px;
+  animation: cineReplayIn 1.2s ease both;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+
+.cine-replay-letter:hover,
+.cine-replay-letter:focus-visible {
+  color: #d5d1cc;
+  text-decoration-color: currentColor;
+}
+
+@keyframes cineReplayIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .cine-root.is-paused .cine-whisper-item {
   animation-play-state: paused !important;
 }

@@ -212,6 +212,7 @@ export function FinalSequenceView({
   const act5Elapsed = startAtFinal ? 20000 : Math.max(0, elapsedMs - 39000);
   const act5ThankYou = !startAtFinal && elapsedMs >= 42000 && elapsedMs < 46700;
   const act5Final = startAtFinal || elapsedMs >= 48500;
+  const act5Ended = startAtFinal || elapsedMs >= sequenceEndMs;
 
   const wordCount = data.memoryWords.length;
   const stepY = Math.min(
@@ -504,6 +505,14 @@ export function FinalSequenceView({
                   draggable={false}
                 />
               </div>
+              {act5Ended && (
+                <a
+                  className="cine-replay-letter cine-font-latin"
+                  href={data.letterReplayUrl}
+                >
+                  read the letter again
+                </a>
+              )}
             </div>
           </div>
         </section>

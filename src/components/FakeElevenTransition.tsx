@@ -2,6 +2,7 @@ import {type FormEvent, useEffect, useMemo, useRef, useState} from 'react';
 import type {FakeTransitionPayload} from '../types';
 import {
   playPowerCutAudio,
+  playVhsStatic,
   preloadTransitionAudio,
   setGlitchAudioIntensity,
   setTransitionAudioPaused,
@@ -18,12 +19,21 @@ interface FakeElevenTransitionProps {
   onComplete: () => void;
 }
 
-// Arc: 4.0s calm -> 7.0s escalating glitch -> 3.0s pure black silence -> 30.0s nature/angel interlude -> 1.2s breath -> 4.0s centered envelope reveal
+// Arc: calm -> 4 phrase images with glitch -> 10s black -> 3 invented messages -> new digital glitch -> VHS spin-up -> vintage film countdown -> VHS film -> closing fade
 const CALM_END_MS = 4000;
 const GLITCH_END_MS = 11000;
-const BLACKOUT_END_MS = 14000;
-const INTERLUDE_BEAT_MS = 5000;
-const INTERLUDE_TAIL_BLACK_MS = 1200;
+const BLACK_HOLD_END_MS = 21000;
+const MESSAGE_BEAT_MS = 2200;
+const MESSAGE_COUNT = 3;
+const MESSAGES_END_MS = BLACK_HOLD_END_MS + MESSAGE_BEAT_MS * MESSAGE_COUNT;
+const NEW_GLITCH_END_MS = MESSAGES_END_MS + 3000;
+const VHS_INTRO_END_MS = NEW_GLITCH_END_MS + 2000;
+const COUNTDOWN_START_MS = VHS_INTRO_END_MS;
+const COUNTDOWN_DURATION_MS = 8000;
+const COUNTDOWN_END_MS = COUNTDOWN_START_MS + COUNTDOWN_DURATION_MS;
+const INTERLUDE_START_MS = COUNTDOWN_END_MS;
+const INTERLUDE_BEAT_MS = 8000;
+const INTERLUDE_END_FADE_MS = 3000;
 const POWER_CUT_TRIGGER_MS = 10940;
 
 interface BurstWindow {
@@ -173,6 +183,17 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+function hasStickyUserActivation(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return Boolean(
+    (
+      navigator as Navigator & {
+        userActivation?: {hasBeenActive?: boolean};
+      }
+    ).userActivation?.hasBeenActive,
+  );
+}
+
 // Subtle floating museum drift profiles for centered 1:1 torn-paper collages
 const DRIFT_PROFILES: ReadonlyArray<{
   scaleFrom: number;
@@ -190,17 +211,171 @@ const DRIFT_PROFILES: ReadonlyArray<{
   {scaleFrom: 1.025, scaleTo: 0.985, xFrom: 0.4, xTo: -0.4, yFrom: 0.3, yTo: -0.4},
 ];
 
+function seededRand(seed: number) {
+  let s = (Math.floor(seed) * 1664525 + 1013904223) >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function drawNewGlitchFrame(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  ms: number,
+  dpr: number,
+) {
+  const local = ms - MESSAGES_END_MS;
+  const duration = NEW_GLITCH_END_MS - MESSAGES_END_MS;
+  const env =
+    smoothstep(0, 120, local) *
+    (1 - smoothstep(duration - 240, duration, local));
+  const rand = seededRand(Math.floor(ms / 33) + 511);
+
+  if (rand() > 0.9) {
+    ctx.fillStyle = `rgba(228, 224, 214, ${(0.05 + rand() * 0.08).toFixed(3)})`;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  const blockCount = Math.floor(5 + env * 10);
+  for (let i = 0; i < blockCount; i++) {
+    const y = rand() * h;
+    const bh = (8 + rand() * 92) * dpr;
+    const bw = w * (0.12 + rand() * 0.86);
+    const x = (rand() - 0.5) * w * 0.34;
+    const light = rand() > 0.55;
+    ctx.fillStyle = light
+      ? `rgba(228, 224, 214, ${((0.035 + rand() * 0.11) * env).toFixed(3)})`
+      : `rgba(0, 0, 0, ${(0.55 + rand() * 0.4).toFixed(3)})`;
+    ctx.fillRect(x, y, bw, bh);
+  }
+
+  const tearCount = Math.floor(18 + env * 30);
+  for (let i = 0; i < tearCount; i++) {
+    const y = rand() * h;
+    const bh = (1 + rand() * 13) * dpr;
+    ctx.fillStyle = `rgba(0, 0, 0, ${(0.45 + rand() * 0.45).toFixed(3)})`;
+    ctx.fillRect(0, y, w, bh * 1.8);
+    const off = (rand() - 0.5) * w * 0.28;
+    const bw = w * (0.72 + rand() * 0.38);
+    ctx.fillStyle =
+      rand() > 0.62
+        ? `rgba(230, 226, 218, ${((0.08 + rand() * 0.34) * env).toFixed(3)})`
+        : `rgba(125, 121, 114, ${((0.08 + rand() * 0.22) * env).toFixed(3)})`;
+    ctx.fillRect(off, y, bw, bh);
+  }
+
+  const chromaCount = Math.floor(8 + env * 24);
+  for (let i = 0; i < chromaCount; i++) {
+    const y = rand() * h;
+    const th = (1 + rand() * 3) * dpr;
+    const len = w * (0.16 + rand() * 0.84);
+    const x = rand() * w * 0.5;
+    ctx.fillStyle = `rgba(160, 42, 52, ${((0.16 + rand() * 0.34) * env).toFixed(3)})`;
+    ctx.fillRect(x, y, len, th);
+    ctx.fillStyle = `rgba(66, 146, 154, ${((0.16 + rand() * 0.3) * env).toFixed(3)})`;
+    ctx.fillRect(
+      x - (6 + rand() * 20) * dpr,
+      y + th * 0.6,
+      len,
+      th * 0.7,
+    );
+  }
+
+  const noiseCount = Math.floor(180 + env * 520);
+  for (let i = 0; i < noiseCount; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    const bw = (1 + rand() * 15) * dpr;
+    const bh = (1 + rand() * 2) * dpr;
+    ctx.fillStyle =
+      rand() > 0.48
+        ? `rgba(228, 224, 214, ${(0.035 + rand() * 0.28).toFixed(3)})`
+        : `rgba(0, 0, 0, ${(0.3 + rand() * 0.5).toFixed(3)})`;
+    ctx.fillRect(x, y, bw, bh);
+  }
+
+  const rollY = ((local / 650) % 1) * h;
+  ctx.fillStyle = `rgba(230, 226, 218, ${(0.06 * env).toFixed(3)})`;
+  ctx.fillRect(0, rollY, w, 42 * dpr);
+  ctx.fillStyle = `rgba(0, 0, 0, ${(0.78 * env).toFixed(3)})`;
+  ctx.fillRect(0, rollY + 42 * dpr, w, 7 * dpr);
+}
+
+function drawVhsIntroFrame(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  ms: number,
+  dpr: number,
+) {
+  const local = ms - NEW_GLITCH_END_MS;
+  const duration = VHS_INTRO_END_MS - NEW_GLITCH_END_MS;
+  const env =
+    smoothstep(0, 140, local) *
+    (1 - smoothstep(duration - 280, duration, local));
+  const rand = seededRand(Math.floor(ms / 44) + 1907);
+
+  if (local < 100) {
+    ctx.fillStyle = `rgba(232, 228, 218, ${(0.14 * (1 - local / 100)).toFixed(3)})`;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  const streakCount = Math.floor(220 + env * 220);
+  for (let i = 0; i < streakCount; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    const len = (6 + rand() * 170) * dpr;
+    const alpha = (0.025 + rand() * 0.16) * env;
+    ctx.fillStyle =
+      rand() > 0.8
+        ? `rgba(236, 232, 224, ${alpha.toFixed(3)})`
+        : `rgba(142, 144, 139, ${alpha.toFixed(3)})`;
+    ctx.fillRect(x, y, len, 1 * dpr);
+  }
+
+  const bandCount = Math.floor(4 + rand() * 4);
+  for (let i = 0; i < bandCount; i++) {
+    const y = rand() * h;
+    const bh = (2 + rand() * 30) * dpr;
+    ctx.fillStyle = `rgba(214, 211, 202, ${((0.04 + rand() * 0.1) * env).toFixed(3)})`;
+    ctx.fillRect(0, y, w, bh);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+    ctx.fillRect(0, y + bh, w, 2 * dpr);
+  }
+
+  const rollY = ((local / 1000) % 1) * h;
+  for (let i = 0; i < 90; i++) {
+    const x = rand() * w;
+    const y = rollY + rand() * 54 * dpr;
+    const len = (10 + rand() * 130) * dpr;
+    const alpha = (0.06 + rand() * 0.28) * env;
+    ctx.fillStyle =
+      rand() > 0.48
+        ? `rgba(236, 233, 225, ${alpha.toFixed(3)})`
+        : `rgba(98, 100, 96, ${alpha.toFixed(3)})`;
+    ctx.fillRect(x, y, len, 1 * dpr);
+  }
+  ctx.fillStyle = `rgba(0, 0, 0, ${(0.82 * env).toFixed(3)})`;
+  ctx.fillRect(0, rollY + 56 * dpr, w, 5 * dpr);
+}
+
 export function FakeElevenTransition({
   data,
   onComplete,
 }: FakeElevenTransitionProps) {
   const interlude = data.interlude ?? [];
+  const hasInterlude = interlude.length > 0;
+  const blackMessages = (data.blackoutMessages ?? []).slice(0, MESSAGE_COUNT);
   const interludeDurationMs = interlude.length * INTERLUDE_BEAT_MS;
-  const interludeEndMs = BLACKOUT_END_MS + interludeDurationMs;
-  const totalDurationMs =
-    interlude.length > 0
-      ? interludeEndMs + INTERLUDE_TAIL_BLACK_MS
-      : BLACKOUT_END_MS;
+  const interludeEndMs = INTERLUDE_START_MS + interludeDurationMs;
+  const interludeTotalMs = hasInterlude
+    ? interludeDurationMs + INTERLUDE_END_FADE_MS
+    : 0;
+  const totalDurationMs = hasInterlude
+    ? INTERLUDE_START_MS + interludeTotalMs
+    : COUNTDOWN_END_MS;
 
   const [elapsedMs, setElapsedMs] = useState(0);
   const [fakeAnswer, setFakeAnswer] = useState('');
@@ -209,10 +384,29 @@ export function FakeElevenTransition({
   );
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const interludeVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [interludeVideoSrc, setInterludeVideoSrc] = useState<string | null>(
+    null,
+  );
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const countdownVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [countdownVideoSrc, setCountdownVideoSrc] = useState<string | null>(
+    null,
+  );
+  const [countdownVideoFailed, setCountdownVideoFailed] = useState(false);
+  const inInterlude =
+    hasInterlude &&
+    elapsedMs >= INTERLUDE_START_MS &&
+    elapsedMs < totalDurationMs;
+  const inCountdown =
+    elapsedMs >= COUNTDOWN_START_MS && elapsedMs < COUNTDOWN_END_MS;
   const elapsedRef = useRef(0);
   const completedRef = useRef(false);
   const glitchAudioStartedRef = useRef(false);
   const cutAudioPlayedRef = useRef(false);
+  const newGlitchAudioStartedRef = useRef(false);
+  const vhsStaticStartedRef = useRef(false);
   const interludeAudioStartedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -235,6 +429,177 @@ export function FakeElevenTransition({
       stopInterludeAudio();
     };
   }, [data.audio, data.phraseImages, interlude]);
+
+  useEffect(() => {
+    if (!data.interludeVideoUrl) return;
+    const controller = new AbortController();
+    let active = true;
+    let objectUrl: string | null = null;
+    setInterludeVideoSrc(null);
+    setIsVideoPlaying(false);
+    setVideoFailed(false);
+
+    fetch(data.interludeVideoUrl, {
+      credentials: 'same-origin',
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error('VHS interlude unavailable');
+        return response.blob();
+      })
+      .then((blob) => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setInterludeVideoSrc(objectUrl);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [data.interludeVideoUrl]);
+
+  useEffect(() => {
+    if (!data.countdownVideoUrl) return;
+    const controller = new AbortController();
+    let active = true;
+    let objectUrl: string | null = null;
+    setCountdownVideoSrc(null);
+    setCountdownVideoFailed(false);
+
+    fetch(data.countdownVideoUrl, {
+      credentials: 'same-origin',
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error('Countdown film unavailable');
+        return response.blob();
+      })
+      .then((blob) => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setCountdownVideoSrc(objectUrl);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [data.countdownVideoUrl]);
+
+  useEffect(() => {
+    const video = interludeVideoRef.current;
+    if (!video || videoFailed) return;
+    if (!inInterlude || isTabHidden) {
+      video.pause();
+      return;
+    }
+
+    const sync = (force = false) => {
+      const elapsed = elapsedRef.current;
+      if (elapsed >= interludeEndMs) {
+        if (!video.paused) video.pause();
+        return;
+      }
+      if (video.readyState < 1) return;
+
+      const target = Math.max(0, (elapsed - INTERLUDE_START_MS) / 1000);
+      const duration =
+        Number.isFinite(video.duration) && video.duration > 0
+          ? video.duration
+          : interludeDurationMs / 1000;
+      const clamped = Math.min(target, Math.max(0, duration - 0.04));
+      if (
+        (force || Math.abs(video.currentTime - clamped) > 0.2) &&
+        Math.abs(video.currentTime - clamped) > 0.04
+      ) {
+        video.currentTime = clamped;
+      }
+      if (video.paused && !video.ended) {
+        void video.play().catch(() => setIsVideoPlaying(false));
+      }
+    };
+    const handleLoadedMetadata = () => sync(true);
+
+    sync(true);
+    const intervalId = window.setInterval(() => sync(false), 500);
+    video.addEventListener('loadedmetadata', handleLoadedMetadata);
+    return () => {
+      window.clearInterval(intervalId);
+      video.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      video.pause();
+    };
+  }, [
+    inInterlude,
+    isTabHidden,
+    interludeVideoSrc,
+    videoFailed,
+    interludeEndMs,
+    interludeDurationMs,
+  ]);
+
+  useEffect(() => {
+    const video = countdownVideoRef.current;
+    if (!video || countdownVideoFailed) return;
+    if (!inCountdown || isTabHidden) {
+      video.pause();
+      return;
+    }
+
+    const sync = (force = false) => {
+      const elapsed = elapsedRef.current;
+      if (elapsed >= COUNTDOWN_END_MS) {
+        if (!video.paused) video.pause();
+        return;
+      }
+      if (video.readyState < 1) return;
+
+      const target = Math.max(0, (elapsed - COUNTDOWN_START_MS) / 1000);
+      const duration =
+        Number.isFinite(video.duration) && video.duration > 0
+          ? video.duration
+          : COUNTDOWN_DURATION_MS / 1000;
+      const clamped = Math.min(target, Math.max(0, duration - 0.04));
+      if (
+        (force || Math.abs(video.currentTime - clamped) > 0.2) &&
+        Math.abs(video.currentTime - clamped) > 0.04
+      ) {
+        video.currentTime = clamped;
+      }
+
+      if (hasStickyUserActivation() && video.muted) {
+        video.muted = false;
+      }
+
+      if (video.paused && !video.ended) {
+        const attempt = video.play();
+        if (attempt) {
+          void attempt.catch(() => {
+            if (!video.muted) {
+              video.muted = true;
+              void video.play().catch(() => {});
+            }
+          });
+        }
+      }
+    };
+    const handleReady = () => sync(true);
+
+    sync(true);
+    const intervalId = window.setInterval(() => sync(false), 250);
+    video.addEventListener('loadedmetadata', handleReady);
+    video.addEventListener('canplay', handleReady);
+    return () => {
+      window.clearInterval(intervalId);
+      video.removeEventListener('loadedmetadata', handleReady);
+      video.removeEventListener('canplay', handleReady);
+      video.pause();
+    };
+  }, [inCountdown, isTabHidden, countdownVideoSrc, countdownVideoFailed]);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -305,8 +670,9 @@ export function FakeElevenTransition({
 
       ctx.clearRect(0, 0, w, h);
 
-      // Gentle antique 35mm dust specks drifting over the silent nature/angel interlude
+      // Gentle antique 35mm dust specks drifting over the fallback interlude stills
       if (inInterlude) {
+        if (data.interludeVideoUrl) return;
         const seed = Math.floor(ms / 95);
         let s = (seed * 2654435761) >>> 0;
         const rand = () => {
@@ -322,6 +688,15 @@ export function FakeElevenTransition({
           ctx.fillStyle = `rgba(220, 214, 204, ${alpha.toFixed(3)})`;
           ctx.fillRect(x, y, size, size);
         }
+        return;
+      }
+
+      if (ms >= MESSAGES_END_MS && ms < NEW_GLITCH_END_MS) {
+        drawNewGlitchFrame(ctx, w, h, ms, dpr);
+        return;
+      }
+      if (ms >= NEW_GLITCH_END_MS && ms < VHS_INTRO_END_MS) {
+        drawVhsIntroFrame(ctx, w, h, ms, dpr);
         return;
       }
 
@@ -416,15 +791,15 @@ export function FakeElevenTransition({
       setElapsedMs(ms);
 
       const inGlitch = ms >= CALM_END_MS && ms < GLITCH_END_MS;
-      const inInterlude =
-        interlude.length > 0 && ms >= BLACKOUT_END_MS && ms < interludeEndMs;
+      const inInterludeNow =
+        hasInterlude && ms >= INTERLUDE_START_MS && ms < totalDurationMs;
       const progress = inGlitch
         ? Math.max(0, Math.min(1, (ms - CALM_END_MS) / (GLITCH_END_MS - CALM_END_MS)))
         : 0;
       const burst = inGlitch ? getActiveBurst(ms) : null;
       const mutedBlink = inGlitch && isMicroBlackout(ms);
 
-      drawCanvas(ms, burst, progress, inInterlude);
+      drawCanvas(ms, burst, progress, inInterludeNow);
 
       if (
         ms >= CALM_END_MS &&
@@ -441,7 +816,7 @@ export function FakeElevenTransition({
 
       if (
         ms >= POWER_CUT_TRIGGER_MS &&
-        ms < BLACKOUT_END_MS &&
+        ms < BLACK_HOLD_END_MS &&
         !cutAudioPlayedRef.current &&
         playPowerCutAudio()
       ) {
@@ -449,9 +824,24 @@ export function FakeElevenTransition({
       }
 
       if (
-        inInterlude &&
+        ms >= MESSAGES_END_MS &&
+        ms < NEW_GLITCH_END_MS &&
+        !newGlitchAudioStartedRef.current &&
+        startGlitchAudio()
+      ) {
+        newGlitchAudioStartedRef.current = true;
+      }
+
+      if (ms >= NEW_GLITCH_END_MS && !vhsStaticStartedRef.current) {
+        vhsStaticStartedRef.current = true;
+        stopGlitchAudio();
+        playVhsStatic(VHS_INTRO_END_MS - NEW_GLITCH_END_MS);
+      }
+
+      if (
+        inInterludeNow &&
         !interludeAudioStartedRef.current &&
-        startInterludeAudio(interludeDurationMs)
+        startInterludeAudio(interludeTotalMs)
       ) {
         interludeAudioStartedRef.current = true;
       }
@@ -470,7 +860,7 @@ export function FakeElevenTransition({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isTabHidden, totalDurationMs, interlude.length, interludeEndMs]);
+  }, [isTabHidden, totalDurationMs, hasInterlude, interludeTotalMs]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -482,15 +872,40 @@ export function FakeElevenTransition({
   };
 
   const isCalm = elapsedMs < CALM_END_MS;
-  const inInterlude =
-    interlude.length > 0 &&
-    elapsedMs >= BLACKOUT_END_MS &&
-    elapsedMs < interludeEndMs;
-  const inTailBlack = elapsedMs >= interludeEndMs;
   const isGlitchBlackout =
-    (elapsedMs >= GLITCH_END_MS && elapsedMs < BLACKOUT_END_MS) ||
+    (elapsedMs >= GLITCH_END_MS && !inInterlude) ||
     (elapsedMs < GLITCH_END_MS && isMicroBlackout(elapsedMs));
-  const isBlackout = isGlitchBlackout || inTailBlack;
+  const isBlackout = isGlitchBlackout;
+  const inInterludeEnding =
+    hasInterlude && elapsedMs >= interludeEndMs && elapsedMs < totalDurationMs;
+
+  const activeMessageIndex =
+    elapsedMs >= BLACK_HOLD_END_MS && elapsedMs < MESSAGES_END_MS
+      ? Math.floor((elapsedMs - BLACK_HOLD_END_MS) / MESSAGE_BEAT_MS)
+      : -1;
+  const activeErrorMessage =
+    activeMessageIndex >= 0
+      ? (blackMessages[activeMessageIndex] ?? null)
+      : null;
+  const activeMessageLocal =
+    activeMessageIndex >= 0
+      ? elapsedMs - BLACK_HOLD_END_MS - activeMessageIndex * MESSAGE_BEAT_MS
+      : 0;
+  const activeMessageOpacity =
+    activeMessageIndex >= 0
+      ? smoothstep(0, 300, activeMessageLocal) *
+        (1 -
+          smoothstep(
+            MESSAGE_BEAT_MS - 300,
+            MESSAGE_BEAT_MS,
+            activeMessageLocal,
+          ))
+      : 0;
+
+  const inNewGlitch =
+    elapsedMs >= MESSAGES_END_MS && elapsedMs < NEW_GLITCH_END_MS;
+  const inVhsIntro =
+    elapsedMs >= NEW_GLITCH_END_MS && elapsedMs < VHS_INTRO_END_MS;
 
   const activeBurst =
     !isCalm && elapsedMs < GLITCH_END_MS ? getActiveBurst(elapsedMs) : null;
@@ -545,20 +960,49 @@ export function FakeElevenTransition({
     return buildSliceStrips(activeBurst, frameSeed + 31);
   }, [activeBurst, isBlackout, inInterlude, frameSeed]);
 
-  // Interlude playback computations (smooth cross-dissolves + slow Ken Burns film drift)
-  const interludeElapsed = Math.max(0, elapsedMs - BLACKOUT_END_MS);
+  const interludeElapsed = Math.max(0, elapsedMs - INTERLUDE_START_MS);
   const currentBeatIdx = Math.min(
     Math.max(0, interlude.length - 1),
     Math.floor(interludeElapsed / INTERLUDE_BEAT_MS),
   );
   const currentBeatLocal = interludeElapsed - currentBeatIdx * INTERLUDE_BEAT_MS;
+  const currentInterludeBeat = interlude[currentBeatIdx] ?? null;
   const activeInterludeLine = inInterlude
-    ? interlude[currentBeatIdx]?.line ?? null
+    ? (currentInterludeBeat?.line ?? null)
     : null;
+  const isLastInterludeBeat = currentBeatIdx === interlude.length - 1;
+  const vhsEntryOpacity = smoothstep(0, 650, interludeElapsed);
+  const vhsImageOpacity =
+    vhsEntryOpacity *
+    (1 -
+      smoothstep(
+        interludeDurationMs,
+        interludeDurationMs + INTERLUDE_END_FADE_MS,
+        interludeElapsed,
+      ));
   const activeLineOpacity = inInterlude
-    ? smoothstep(450, 1450, currentBeatLocal) *
-      (1 - smoothstep(3850, 4750, currentBeatLocal))
+    ? smoothstep(1000, 2000, currentBeatLocal) *
+      (isLastInterludeBeat
+        ? 1 -
+          smoothstep(
+            interludeDurationMs,
+            interludeDurationMs + INTERLUDE_END_FADE_MS,
+            interludeElapsed,
+          )
+        : 1 - smoothstep(7000, 8000, currentBeatLocal))
     : 0;
+  const fallbackVisible = !(
+    data.interludeVideoUrl &&
+    interludeVideoSrc &&
+    !videoFailed &&
+    isVideoPlaying &&
+    interludeElapsed >= interludeDurationMs
+  );
+  const showVhsTrackingCut =
+    Boolean(data.interludeVideoUrl) &&
+    !inInterludeEnding &&
+    currentBeatIdx === 1 &&
+    currentBeatLocal < 90;
 
   const renderFrameContent = (isGhost: boolean) => (
     <>
@@ -698,31 +1142,102 @@ export function FakeElevenTransition({
         </>
       )}
 
+      {!isCalm && !inInterlude && activeErrorMessage && (
+        <div className="fake11-error-layer">
+          <p
+            key={activeMessageIndex}
+            className="fake11-error-message"
+            style={{opacity: activeMessageOpacity}}
+          >
+            {activeErrorMessage}
+          </p>
+        </div>
+      )}
+
+      {inNewGlitch && (
+        <div className="fake11-digital-overlay" aria-hidden="true" />
+      )}
+
+      {inVhsIntro && (
+        <div className="fake11-vhs-intro" aria-hidden="true">
+          <div className="fake11-vhs-osd">
+            <span className="fake11-vhs-play">
+              <i />
+              PLAY
+            </span>
+            <span>SP</span>
+          </div>
+          <span className="fake11-vhs-time">0:00:00</span>
+        </div>
+      )}
+
+      <div
+        className={`fake11-countdown-film${inCountdown ? ' is-active' : ''}`}
+        aria-hidden="true"
+      >
+        {countdownVideoSrc && !countdownVideoFailed && (
+          <video
+            ref={countdownVideoRef}
+            src={countdownVideoSrc}
+            className="fake11-countdown-video"
+            preload="auto"
+            playsInline
+            disablePictureInPicture
+            tabIndex={-1}
+            aria-hidden="true"
+            onError={() => setCountdownVideoFailed(true)}
+          />
+        )}
+      </div>
+
       {inInterlude && (
         <section
-          className="fake11-interlude"
-          aria-label="Nature and love prelude"
+          className={`fake11-interlude${
+            data.interludeVideoUrl ? ' is-vhs' : ''
+          }`}
+          aria-label={
+            data.interludeVideoUrl
+              ? 'VHS memory interlude'
+              : 'Nature and love prelude'
+          }
         >
           <div className="fake11-interlude-viewport" aria-hidden="true">
             {interlude.map((beat, idx) => {
+              const isLastBeat = idx === interlude.length - 1;
               const beatStart = idx * INTERLUDE_BEAT_MS;
               const beatEnd = beatStart + INTERLUDE_BEAT_MS;
               const fadeInMs = 1150;
               const fadeOutMs = 1150;
+              const holdEnd = isLastBeat
+                ? interludeDurationMs + INTERLUDE_END_FADE_MS
+                : beatEnd + 300;
 
               let opacity = 0;
               if (
                 interludeElapsed >= beatStart - 300 &&
-                interludeElapsed <= beatEnd + 300
+                interludeElapsed <= holdEnd
               ) {
                 const enter =
                   idx === 0
                     ? smoothstep(0, 1400, interludeElapsed)
-                    : smoothstep(beatStart - 200, beatStart + fadeInMs, interludeElapsed);
-                const exit =
-                  idx === interlude.length - 1
-                    ? 1 - smoothstep(beatEnd - 1250, beatEnd, interludeElapsed)
-                    : 1 - smoothstep(beatEnd - fadeOutMs, beatEnd + 150, interludeElapsed);
+                    : smoothstep(
+                        beatStart - 200,
+                        beatStart + fadeInMs,
+                        interludeElapsed,
+                      );
+                const exit = isLastBeat
+                  ? 1 -
+                    smoothstep(
+                      interludeDurationMs,
+                      interludeDurationMs + INTERLUDE_END_FADE_MS,
+                      interludeElapsed,
+                    )
+                  : 1 -
+                    smoothstep(
+                      beatEnd - fadeOutMs,
+                      beatEnd + 150,
+                      interludeElapsed,
+                    );
                 opacity = Math.max(0, Math.min(1, enter * exit));
               }
 
@@ -730,11 +1245,15 @@ export function FakeElevenTransition({
 
               const driftT = Math.max(
                 0,
-                Math.min(1, (interludeElapsed - beatStart) / INTERLUDE_BEAT_MS),
+                Math.min(
+                  1,
+                  (interludeElapsed - beatStart) / INTERLUDE_BEAT_MS,
+                ),
               );
               const profile = DRIFT_PROFILES[idx % DRIFT_PROFILES.length];
               const scale =
-                profile.scaleFrom + (profile.scaleTo - profile.scaleFrom) * driftT;
+                profile.scaleFrom +
+                (profile.scaleTo - profile.scaleFrom) * driftT;
               const tx =
                 profile.xFrom + (profile.xTo - profile.xFrom) * driftT;
               const ty =
@@ -746,14 +1265,47 @@ export function FakeElevenTransition({
                   src={beat.imageUrl}
                   alt={beat.alt}
                   className="fake11-interlude-img"
+                  decoding="async"
+                  draggable={false}
                   style={{
-                    opacity,
-                    transform: `translate3d(${tx.toFixed(2)}%, ${ty.toFixed(2)}%, 0) scale(${scale.toFixed(4)})`,
+                    opacity: fallbackVisible ? opacity : 0,
+                    transform: data.interludeVideoUrl
+                      ? undefined
+                      : `translate3d(${tx.toFixed(2)}%, ${ty.toFixed(2)}%, 0) scale(${scale.toFixed(4)})`,
                   }}
                 />
               );
             })}
-            <div className="fake11-interlude-vignette" />
+
+            {data.interludeVideoUrl ? (
+              <>
+                {interludeVideoSrc && !videoFailed && (
+                  <video
+                    ref={interludeVideoRef}
+                    src={interludeVideoSrc}
+                    className="fake11-interlude-video"
+                    preload="auto"
+                    muted
+                    playsInline
+                    disablePictureInPicture
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    onPlaying={() => setIsVideoPlaying(true)}
+                    onError={() => {
+                      setIsVideoPlaying(false);
+                      setVideoFailed(true);
+                    }}
+                    style={{opacity: isVideoPlaying ? vhsImageOpacity : 0}}
+                  />
+                )}
+                <div
+                  className="fake11-vhs-cut"
+                  style={{opacity: showVhsTrackingCut ? 0.44 : 0}}
+                />
+              </>
+            ) : (
+              <div className="fake11-interlude-vignette" />
+            )}
           </div>
 
           {activeInterludeLine && (

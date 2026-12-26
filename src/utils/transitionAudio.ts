@@ -275,8 +275,76 @@ export function playPowerCutAudio(): boolean {
   }
 }
 
-// Plays the uploaded 30s felt piano + vinyl crackle + distant rain track across the collage interlude
-export function startInterludeAudio(durationMs = 30000): boolean {
+export function playVhsStatic(durationMs = 2000): boolean {
+  const ctx = store.ctx;
+  if (!ctx || ctx.state !== 'running') return false;
+
+  try {
+    const now = ctx.currentTime;
+    const master = getMasterBus(ctx);
+    const playSec = Math.max(0.2, Math.min(12, durationMs / 1000));
+    const sampleRate = ctx.sampleRate;
+    const length = Math.max(1, Math.floor(sampleRate * playSec));
+    const noiseBuffer = ctx.createBuffer(1, length, sampleRate);
+    const channel = noiseBuffer.getChannelData(0);
+    let seed = 0x9e3779b9;
+    const rand = () => {
+      seed ^= seed << 13;
+      seed ^= seed >>> 17;
+      seed ^= seed << 5;
+      return ((seed >>> 0) / 4294967296) * 2 - 1;
+    };
+    for (let i = 0; i < length; i++) {
+      const t = i / sampleRate;
+      let sample = rand() * 0.46;
+      if (Math.random() < 0.0014) {
+        sample += (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.65);
+      }
+      const flutter = 0.84 + 0.16 * Math.sin(t * Math.PI * 2 * 59.94);
+      channel[i] = Math.max(-1, Math.min(1, sample * flutter));
+    }
+
+    const source = ctx.createBufferSource();
+    const highpass = ctx.createBiquadFilter();
+    const lowpass = ctx.createBiquadFilter();
+    const hum = ctx.createOscillator();
+    const humGain = ctx.createGain();
+    const gain = ctx.createGain();
+
+    source.buffer = noiseBuffer;
+    highpass.type = 'highpass';
+    highpass.frequency.setValueAtTime(180, now);
+    lowpass.type = 'lowpass';
+    lowpass.frequency.setValueAtTime(7600, now);
+    lowpass.Q.setValueAtTime(0.7, now);
+    hum.type = 'sine';
+    hum.frequency.setValueAtTime(59.94, now);
+    humGain.gain.setValueAtTime(0.012, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.2, now + 0.018);
+    gain.gain.linearRampToValueAtTime(0.16, now + 0.16);
+    gain.gain.setValueAtTime(0.16, now + Math.max(0.2, playSec - 0.32));
+    gain.gain.linearRampToValueAtTime(0.0001, now + playSec);
+
+    source.connect(highpass);
+    highpass.connect(lowpass);
+    lowpass.connect(gain);
+    hum.connect(humGain);
+    humGain.connect(gain);
+    gain.connect(master);
+
+    source.start(now, 0, playSec);
+    hum.start(now);
+    hum.stop(now + playSec + 0.02);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Plays the first three clips' natural ambience with the felt piano + vinyl crackle + distant rain score kept low beneath it
+export function startInterludeAudio(durationMs = 51000): boolean {
   stopInterludeAudio();
   const ctx = store.ctx;
   const buf = store.buffers.interlude;
@@ -291,10 +359,10 @@ export function startInterludeAudio(durationMs = 30000): boolean {
     const now = ctx.currentTime;
     const playSec = Math.min(buf.duration, Math.max(5, durationMs / 1000));
 
-    // Keep the intimate piano soft and gentle beneath the captions
+    // Bring the scene ambience in with the visual entry, then fade the whole bed through the final 3s ending
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.68, now + 1.6);
-    gain.gain.setValueAtTime(0.68, now + Math.max(2.2, playSec - 2.6));
+    gain.gain.linearRampToValueAtTime(0.86, now + 0.45);
+    gain.gain.setValueAtTime(0.86, now + Math.max(0.6, playSec - 3.0));
     gain.gain.linearRampToValueAtTime(0.001, now + playSec);
 
     source.connect(gain);

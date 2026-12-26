@@ -1916,7 +1916,146 @@
   color: #e6e2da;
 }
 
-/* 30s gothic archival collage interlude — pure #000000 void matching plate-01..04 */
+.fake11-error-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 6vw, 72px);
+  background: #000000;
+}
+
+.fake11-error-message {
+  margin: 0;
+  max-width: min(880px, 88vw);
+  text-align: center;
+  font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: clamp(19px, 2.7vw, 32px);
+  line-height: 1.55;
+  letter-spacing: 0.12em;
+  color: #e6e2da;
+  text-wrap: balance;
+  will-change: opacity;
+}
+
+/* Severed digital signal between the black messages and the VHS memory */
+.fake11-digital-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(232, 228, 218, 0.055) 0,
+      rgba(232, 228, 218, 0.055) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(176, 48, 56, 0.035) 0,
+      rgba(176, 48, 56, 0.035) 1px,
+      rgba(70, 150, 156, 0.035) 1px,
+      rgba(70, 150, 156, 0.035) 2px,
+      transparent 2px,
+      transparent 4px
+    );
+  mix-blend-mode: screen;
+  animation: fake11-digital-flicker 0.16s steps(2, end) infinite;
+}
+
+@keyframes fake11-digital-flicker {
+  0% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0.8;
+  }
+}
+
+/* Camcorder OSD printed over the VHS spin-up static */
+.fake11-vhs-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  color: rgba(234, 230, 221, 0.92);
+  font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: clamp(15px, 2.2vw, 26px);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-shadow:
+    0 0 8px rgba(234, 230, 221, 0.36),
+    1px 0 0 rgba(190, 44, 52, 0.4),
+    -1px 0 0 rgba(58, 176, 184, 0.36);
+}
+
+.fake11-vhs-osd {
+  position: absolute;
+  top: clamp(20px, 4.5vw, 46px);
+  left: clamp(20px, 4.5vw, 46px);
+  display: flex;
+  align-items: center;
+  gap: 1.6em;
+}
+
+.fake11-vhs-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.fake11-vhs-play i {
+  display: block;
+  width: 0;
+  height: 0;
+  border-top: 0.4em solid transparent;
+  border-bottom: 0.4em solid transparent;
+  border-left: 0.66em solid currentColor;
+}
+
+.fake11-vhs-time {
+  position: absolute;
+  right: clamp(20px, 4.5vw, 46px);
+  bottom: clamp(20px, 4.5vw, 46px);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vintage film leader used exactly as supplied, before the VHS memory begins */
+.fake11-countdown-film {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #000000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.fake11-countdown-film.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.fake11-countdown-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #000000;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Silent archival interlude — pure #000000 void matching plate-01..04 */
 .fake11-stage.is-interlude {
   background: #000000;
 }
@@ -1993,6 +2132,55 @@
   letter-spacing: 0.02em;
   color: #dfd9cf;
   will-change: opacity;
+}
+
+/* VHS memory interlude: preserve the source 4:3 frame, no artificial Ken Burns zoom or extra grading. */
+.fake11-interlude.is-vhs .fake11-interlude-viewport {
+  width: min(88vw, 680px, calc(61svh * 4 / 3));
+  height: auto;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.fake11-interlude.is-vhs .fake11-interlude-img,
+.fake11-interlude-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #000000;
+  filter: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.fake11-interlude-video {
+  display: block;
+  z-index: 2;
+}
+
+.fake11-interlude.is-vhs .fake11-interlude-vignette {
+  display: none;
+}
+
+.fake11-vhs-cut {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    transparent 37%,
+    rgba(211, 206, 190, 0.22) 40%,
+    rgba(0, 0, 0, 0.7) 43%,
+    transparent 47%,
+    transparent 69%,
+    rgba(0, 0, 0, 0.45) 70%,
+    transparent 73%
+  );
+  opacity: 0;
 }
 
 /* 4.0s optical blur-to-sharp reveal directly on the fixed envelope (never touches parent containing block or transform) */

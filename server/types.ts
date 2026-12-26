@@ -178,12 +178,15 @@ export interface FakeTransitionPayload {
   tabTitle: string;
   clue: string;
   phrases: ReadonlyArray<string>;
+  blackoutMessages?: ReadonlyArray<string>;
   phraseImages?: ReadonlyArray<string>;
   audio?: {
     glitchUrl: string;
     cutUrl: string;
     interludeUrl?: string;
   };
+  interludeVideoUrl?: string;
+  countdownVideoUrl?: string;
   interlude?: ReadonlyArray<InterludeBeatPayload>;
 }
 

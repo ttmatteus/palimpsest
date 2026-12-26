@@ -1327,6 +1327,10 @@
   margin: 0 0 24px;
 }
 
+.final-letter em {
+  font-style: italic;
+}
+
 .memory-anchor {
   display: inline;
 }

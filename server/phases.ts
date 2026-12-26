@@ -435,101 +435,307 @@ const MEMORY_WORDS: ReadonlyArray<string> = [
 
 const LETTER_PARAGRAPHS: ReadonlyArray<ReadonlyArray<LetterSegment>> = [
   [
-    {text: "when i first started making this, i thought the most entertaining part would be imagining you trying to figure out what the hell i'd done with each stage. but i ended up having quite a bit of "},
+    {
+      text: `i think i've rewritten the beginning of this letter more times than i'd care to admit. every time i thought i was finally happy with it, i'd come back a few hours later and find something else to change.`,
+    },
+  ],
+  [
+    {
+      text: `the funny thing is that, out of everything i had to do for this project, writing this letter was probably the part i underestimated the most.`,
+    },
+  ],
+  [
+    {
+      text: `i spent hours working on things you'd probably solve in a few minutes. sometimes i'd catch myself paying attention to some completely insignificant detail and think, "is this woman even gonna notice that?"`,
+    },
+  ],
+  [{text: `and there went another few hours of my life.`}],
+  [
+    {
+      text: `although, knowing you, there was also the possibility that you'd end up researching something that had absolutely nothing to do with the riddle and somehow find the answer anyway.`,
+    },
+  ],
+  [{text: `which, honestly, would be very typical of you.`}],
+  [
+    {text: `but i had quite a bit of `},
     {markIsolatedWord: {mark: 'f', rest: 'un'}},
-    {text: " making it too. it was funny realizing how much we've experienced together in such a short amount of time, especially considering how it all started."},
+    {
+      text: ` making all of this, amor. especially because coming up with each of these things meant going back through quite a few of our memories together.`,
+    },
   ],
   [
-    {text: "i'd joined ride storm without any particular intention, i just wanted to play for a bit. there was fox, kai, and you being all quiet in the corner. then you got a little lost during one of the laps and "},
-    {markIsolatedWord: {mark: 'o', rest: 'bviously'}},
-    {text: " i wasn't gonna miss the opportunity to tease you about it lmao."},
+    {
+      text: `and it surprised me how much there was to look back on, considering how recently we met.`,
+    },
+  ],
+  [{text: `do you remember how quiet you were that first day on ride storm?`}],
+  [
+    {
+      text: `i'd only joined to ride for a bit. there was fox, kai and you. then you somehow managed to get lost during one of the laps and, `,
+    },
+    {markIsolatedWord: {mark: 'o', rest: 'f'}},
+    {
+      text: ` course, i wasn't gonna miss the opportunity to give you shit for it.`,
+    },
   ],
   [
-    {text: 'we started '},
+    {
+      text: `if someone had told me that day that i'd end up spending several days making an entire riddle for that quiet girl who barely spoke to me, i probably would've asked them what the fuck they'd been smoking.`,
+    },
+  ],
+  [{text: `but here we are.`}],
+  [
+    {text: `we started `},
     {markIsolatedWord: {mark: 'r', rest: 'acing'}},
-    {text: ' together, i showed you where to brake, how to hit the '},
+    {
+      text: ` together, and before i knew it i was showing you where to brake, how to approach corners and where to hit the `,
+    },
     {memoryIndex: 4, memoryText: 'apex'},
-    {text: " of a corner, and before i knew it i'd become your instructor. i genuinely enjoyed seeing your lap times improve, although i preferred it when you still couldn't overtake me."},
+    {text: `.`},
   ],
   [
-    {text: "then we ended up playing that game where you jump into the water, which i can't remember the name of rn lmao, and eventually made our way to are u lonely?"},
+    {
+      text: `i genuinely enjoyed those days. i liked watching you improve, seeing you get more comfortable with the bike and watching your lap times come down.`,
+    },
   ],
   [
-    {text: "and damn... i think that's where we really got to know each other. there was something so genuine about that conversation. we were just sitting there talking about life, sharing our experiences and getting to know a little more about each other."},
+    {
+      text: `although, thinking about it now, i probably should've kept a few things to myself. clearly i hadn't considered the consequences of teaching my own student how to overtake me.`,
+    },
   ],
   [
-    {text: "pretty ironic, isn't it? meeting someone i'd end up wanting to spend time with pretty much every day in a game called are u lonely?"},
+    {
+      text: `and then there was that game where we'd jump into the water, which i still can't remember the fucking name of, and which somehow led us to `,
+    },
+    {text: 'are u lonely?', italic: true},
+  ],
+  [{text: `i remember really enjoying that conversation.`}],
+  [
+    {
+      text: `there wasn't anything particularly interesting happening in that game. we were just sitting there talking about our lives, and yet i didn't really feel like doing anything else.`,
+    },
   ],
   [
-    {text: "i don't know exactly when i started joining games more for "},
+    {
+      text: `i think that was one of the first times i became genuinely curious about you.`,
+    },
+  ],
+  [
+    {
+      text: `and what an inconveniently appropriate name for a game in which i met someone i'd eventually want to spend practically every day with, isn't it?`,
+    },
+  ],
+  [
+    {text: `i can't quite tell you when i started looking forward to `},
     {markIsolatedWord: {mark: 'y', rest: 'our'}},
-    {text: " company than for the games themselves. we started looking for "},
+    {
+      text: ` company more than whatever game we were going to play.`,
+    },
+  ],
+  [
+    {
+      text: `i just know that, at some point, it didn't really matter what we chose to do anymore.`,
+    },
+  ],
+  [
+    {text: `we looked for `},
     {memoryIndex: 0, memoryText: 'survival'},
-    {text: " games, trying different things, and even ended up running a restaurant together. never thought i'd spend so much time worrying about the interior of a restaurant on roblox while you were busy in the kitchen."},
+    {
+      text: ` games, tried completely random things and somehow even ended up running a restaurant together.`,
+    },
   ],
   [
-    {text: "eventually, it mattered less what we were actually doing. we could spend hours playing something or just listen to music while doing our own things. i enjoyed it either way."},
+    {
+      text: `imagine trying to explain to someone that i was genuinely concerned about the furniture layout of a restaurant on roblox while some bulgarian woman was busy in the kitchen.`,
+    },
+  ],
+  [{text: `but for some reason, that made me happy.`}],
+  [
+    {
+      text: `and the funny thing is that i also enjoyed those moments when we were doing absolutely nothing interesting. when we'd put some music on, do our own things and occasionally start talking about whatever came to mind.`,
+    },
+  ],
+  [{text: `that was enough.`}],
+  [
+    {
+      text: `i've always found it pretty cool how similar our taste in music is. i like discovering a song and wondering what you're gonna think of it. sometimes, before i've even shown it to you, i can already imagine which part would catch your attention.`,
+    },
   ],
   [
-    {text: "i've always found it pretty cool how similar our taste in music is. i like showing you a song and being curious about what you'll think of it. nowadays, whenever i hear "},
-    {memoryIndex: 6, memoryText: 'Lovers Rock'},
-    {text: ", i can't help but think of you."},
+    {text: `although you've managed to completely ruin `},
+    {memoryIndex: 6, memoryText: 'lovers rock', italic: true},
+    {text: ` for me.`},
+  ],
+  [{text: `i can't listen to that song without thinking of you anymore.`}],
+  [{text: `but i suppose i can live with that minor inconvenience.`}],
+  [
+    {text: `whenever you'd tell me some `},
+    {markIsolatedWord: {mark: 'o', rest: 'f'}},
+    {
+      text: ` those stories about your childhood in that little village in `,
+    },
+    {memoryIndex: 2, memoryText: 'bulgaria'},
+    {
+      text: `, i'd find myself trying to imagine what growing up there must've been like.`,
+    },
   ],
   [
-    {text: "i've also always been curious about what your life was like before we met. whenever you told me about your childhood in that little village in "},
-    {memoryIndex: 2, memoryText: 'Bulgaria'},
-    {text: ", i liked imagining what things were like there. we grew up in completely different places, had entirely different experiences, and somehow still ended up having so much in common."},
+    {
+      text: `i wanted to see the places you described to me. even the ones that might seem completely unremarkable to you, simply because they'd been a part of your life.`,
+    },
   ],
   [
-    {text: "then there are those conversations that don't have to be about anything particularly interesting. i like hearing about your morning, what you're doing, or what coffee you've decided to have. if i were there on "},
-    {memoryIndex: 9, memoryText: '06/21'},
-    {text: ", i'd probably show up with a "},
+    {
+      text: `it's strange to think that, while i was living my life on one side of the world, you were living yours on another, without either of us even knowing the other existed.`,
+    },
+  ],
+  [
+    {
+      text: `sometimes i wonder what little geri was like. did you already have that habit of starting a story, remembering something halfway through and ending up telling two other stories before finishing the first one?`,
+    },
+  ],
+  [
+    {text: `whenever you spoke about `},
+    {
+      memoryIndex: 3,
+      memoryText: `the elderly people and the children you'd taken care of`,
+    },
+    {
+      text: `, i'd sometimes be surprised by how many little details you still remembered.`,
+    },
+  ],
+  [
+    {
+      text: `i wonder how many of those people still have some little memory of you, without you even knowing it.`,
+    },
+  ],
+  [
+    {
+      text: `after all, i remember things you probably wouldn't even expect me to remember.`,
+    },
+  ],
+  [
+    {
+      text: `at this point, i probably wouldn't even have to ask what coffee to bring you on `,
+    },
+    {memoryIndex: 9, memoryText: 'june 21st'},
+    {text: `. a `},
     {memoryIndex: 1, memoryText: 'hazelnut latte'},
-    {text: " for you before we'd even figured out what to do for the rest of the day."},
+    {text: ` would be a pretty safe bet, wouldn't it?`},
   ],
   [
-    {markIsolatedWord: {mark: 'o', rest: 'ne'}},
-    {text: " of the things i really admire about you is the way you speak about your experiences in "},
-    {memoryIndex: 3, memoryText: 'medicine'},
-    {text: ". hearing you talk about the elderly people and children you took care of allowed me to get to know a side of you i never would've discovered through a motorcycle race. i genuinely enjoy listening to you talk about things that mean something to you, even when you end up going completely off topic halfway through explaining something lmao."},
+    {
+      text: `sometimes i think about how nice it'd be to be part of those ordinary little moments of your day. bringing you a coffee, listening to your stories in person or simply sitting beside you while we both do our own things.`,
+    },
   ],
   [
-    {text: "that first time we watched a movie together still means a lot to me. i think "},
-    {memoryIndex: 7, memoryText: 'About Time'},
-    {text: " was a particularly good choice. i really enjoyed our conversation about Tim's dad and how little attention we sometimes pay to certain moments while they're happening."},
+    {
+      text: `i think i understand that conversation we had about tim and mary a little better now.`,
+    },
   ],
   [
-    {text: "and i certainly never would've imagined on that first day that i'd eventually be having conversations about "},
+    {text: `i'm really glad `},
+    {memoryIndex: 7, memoryText: 'about time', italic: true},
+    {
+      text: ` was our first movie together, especially because of the conversation we had about tim's dad afterwards.`,
+    },
+  ],
+  [
+    {
+      text: `i thought about that film quite a few times while making this.`,
+    },
+  ],
+  [
+    {
+      text: `because so many of my favourite memories with you came from days when we weren't doing anything particularly special.`,
+    },
+  ],
+  [
+    {
+      text: `neither of us was trying to make a memory at the time. we were just enjoying each other's company.`,
+    },
+  ],
+  [
+    {
+      text: `although some of those conversations certainly deserved to be documented.`,
+    },
+  ],
+  [
     {memoryIndex: 5, memoryText: 'peach candy noct'},
-    {text: " and getting married with that quiet girl from ride storm. the amount of completely unexpected conversations we've had is honestly ridiculous."},
+    {
+      text: ` and somehow ending up speaking about marriage, for fuck's sake.`,
+    },
   ],
+  [{text: `how did we even get there?`}],
+  [{text: `ahhh, amor.`}],
   [
-    {text: "sometimes i think about that comparison we made to Tim and Mary. mostly because a lot of the things i like about us aren't anything particularly extraordinary. they're just those ordinary days when we end up keeping each other company."},
-  ],
-  [
-    {text: 'when you called me your '},
+    {text: `you called me your `},
     {memoryIndex: 8, memoryText: 'safe place'},
-    {text: ", it made me really happy. i don't know if i ever properly told you how much that meant to me. knowing that you found someone in me you could speak openly with and simply be yourself around is something i genuinely value."},
+    {
+      text: ` once. i don't know if i ever properly told you how happy it made me to know that you felt that way with me.`,
+    },
   ],
   [
-    {text: "i know things are a little complicated right now, but that doesn't make any of these experiences mean any less to me. i'm really happy it was you i happened to meet that day."},
+    {
+      text: `i hope you continue feeling comfortable enough to share even the things you think are too insignificant to be interesting.`,
+    },
+  ],
+  [{text: `i like getting to know your world, geri.`}],
+  [
+    {
+      text: `and do you know what one of the hardest parts of making all of this was?`,
+    },
+  ],
+  [{text: `deciding what to leave out.`}],
+  [
+    {
+      text: `how was i supposed to turn the excitement in your voice when you figure something out into a riddle? or that stupid smile you sometimes put on my face without even trying?`,
+    },
   ],
   [
-    {text: "while making this, i realized there were still so many things i wanted to include. some meaningful, others completely stupid, but all of them meant something simply because they were part of our story."},
+    {
+      text: `that's when i realised that not everything could fit into a riddle and that there were some things i'd simply have to tell you myself.`,
+    },
   ],
   [
-    {text: "and i think that's what made doing all of this for you so special."},
+    {
+      text: `if i could go back to that first day on ride storm, knowing everything i know now, i'd join that same server without a second thought.`,
+    },
   ],
   [
-    {text: "i wanted to make something that someone else might be able to solve, but only you could fully "},
+    {
+      text: `and for the first time since i started teaching you how to ride, i'm genuinely glad you got that corner wrong.`,
+    },
+  ],
+  [
+    {
+      text: `the nicest thing about all of this is that, while you were trying to figure out where i'd gotten all these ideas from, you had the answer with you the entire time.`,
+    },
+  ],
+  [
+    {
+      text: `you were the one who gave me every single one of them, amor.`,
+    },
+  ],
+  [
+    {
+      text: `without having to do anything other than be yourself.`,
+    },
+  ],
+  [
+    {
+      text: `i wanted to make something someone else might be able to solve, but only you could fully `,
+    },
     {markIsolatedWord: {mark: 'u', rest: 'nderstand'}},
-    {text: '.'},
+    {text: `.`},
   ],
   [
-    {text: 'something that was yours.'},
+    {
+      text: `after all those little pieces of your life you'd shared with me, i wanted you to have something from me too, made from all the things i've had the pleasure of getting to know about you.`,
+    },
   ],
+  [{text: `something that was yours.`}],
 ];
-
 export function getFinalSequencePayload(): FinalSequencePayload {
   return {
     memoryWords: MEMORY_WORDS,

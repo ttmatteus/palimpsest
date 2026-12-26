@@ -221,6 +221,9 @@ export function LetterView({
               {payload.paragraphs?.map((segments, pIdx) => (
                 <p key={pIdx}>
                   {segments.map((seg, sIdx) => {
+                    const renderText = (value: string) =>
+                      seg.italic ? <em>{value}</em> : value;
+
                     if (typeof seg.memoryIndex === 'number' && seg.memoryText) {
                       return (
                         <span
@@ -228,7 +231,7 @@ export function LetterView({
                           className="memory-anchor"
                           data-memory-index={seg.memoryIndex}
                         >
-                          {seg.memoryText}
+                          {renderText(seg.memoryText)}
                         </span>
                       );
                     }
@@ -249,7 +252,9 @@ export function LetterView({
                         </span>
                       );
                     }
-                    return <span key={sIdx}>{seg.text}</span>;
+                    return (
+                      <span key={sIdx}>{renderText(seg.text ?? '')}</span>
+                    );
                   })}
                 </p>
               ))}

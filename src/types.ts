@@ -91,6 +91,7 @@ export interface LacunaFolioPayload {
 
 export interface LetterSegment {
   text?: string;
+  italic?: boolean;
   memoryIndex?: number;
   memoryText?: string;
   mark?: string;

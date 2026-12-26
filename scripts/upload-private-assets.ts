@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import dotenv from 'dotenv';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,6 +7,7 @@ import {put} from '@vercel/blob';
 import {PRIVATE_ASSETS} from '../server/phases.js';
 
 async function main() {
+  dotenv.config({path: '.env.local'});
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
     console.error(
@@ -15,7 +17,15 @@ async function main() {
   }
 
   const assetsDir = path.resolve(process.cwd(), 'private', 'assets');
-  const entries = Object.values(PRIVATE_ASSETS);
+  const requested = process.argv.slice(2);
+  for (const key of requested) {
+    if (!Object.prototype.hasOwnProperty.call(PRIVATE_ASSETS, key)) {
+      throw new Error('Unknown asset key: ' + key);
+    }
+  }
+  const entries = requested.length
+    ? [...new Set(requested)].map((key) => PRIVATE_ASSETS[key])
+    : Object.values(PRIVATE_ASSETS);
 
   console.log(`Uploading ${entries.length} private assets to Vercel Blob (access: 'private')...\n`);
 

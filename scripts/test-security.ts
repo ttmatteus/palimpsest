@@ -269,6 +269,8 @@ async function main() {
       'plate-07',
       'plate-09',
       'final-distance',
+      'final-sequence-video',
+      'final-sequence-audio',
       'distance-windows',
       'rabbit-loop',
     ]) {
@@ -442,6 +444,14 @@ async function main() {
       finalAfterSolve.payload.finalSequence?.rabbitLoopUrl === '/api/asset/rabbit-loop',
       'FinalSequence payload includes the rabbit loop asset',
     );
+    for (const key of ['final-sequence-video', 'final-sequence-audio']) {
+      const locked = await req('/api/asset/' + key, {
+        cookie: makeCookie({v: 1, maxPhase: 11, completed10: false, iat: 1}),
+      });
+      assert(locked.res.status === 403, key + ' stays locked until the final answer');
+      const unlocked = await req('/api/asset/' + key, {cookie: p10DoneCookie});
+      assert(unlocked.res.status === 200, key + ' is available after the final answer');
+    }
     const rabbitUnlocked = await req('/api/asset/rabbit-loop', {cookie: p10DoneCookie});
     assert(
       rabbitUnlocked.res.status === 200 &&

@@ -62,7 +62,7 @@ async function serveFromLocalDisk(
   }
 
   const rangeHeader = req.headers.range;
-  const isAudio = spec.contentType.startsWith('audio/');
+  const isAudio = spec.contentType.startsWith('audio/') || spec.contentType.startsWith('video/');
   if (rangeHeader && isAudio) {
     const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
     if (match) {

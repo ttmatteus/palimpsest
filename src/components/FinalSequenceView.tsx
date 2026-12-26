@@ -1,12 +1,9 @@
 import {useEffect, useMemo, useState} from 'react';
 import type {FinalSequencePayload} from '../types';
 
-export interface MemoryOrigin {
-  text: string;
-  x: number;
-  y: number;
-  fontSize: number;
-}
+import {WordExtraction, AnswerMeanings, BlackReveal, DistanceVideo, FinalSoundtrack} from './FinalSequenceEffects';
+import type {MemoryOrigin} from './FinalSequenceEffects';
+export type {MemoryOrigin} from './FinalSequenceEffects';
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -46,7 +43,8 @@ interface WhisperItem {
 
 interface FinalSequenceViewProps {
   data: FinalSequencePayload;
-  origins: ReadonlyArray<MemoryOrigin> | null;
+  origins: MemoryOrigin | null;
+  soundtrack?: HTMLAudioElement | null;
   skipToFinal?: boolean;
 }
 
@@ -54,6 +52,7 @@ export function FinalSequenceView({
   data,
   origins,
   skipToFinal = false,
+  soundtrack = null,
 }: FinalSequenceViewProps) {
   const sequenceEndMs = data.sequenceEndMs;
 
@@ -71,20 +70,11 @@ export function FinalSequenceView({
   const [isTabHidden, setIsTabHidden] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.hidden : false,
   );
-  const [viewport, setViewport] = useState<{w: number; h: number}>(() => ({
-    w: typeof window !== 'undefined' ? window.innerWidth : 1280,
-    h: typeof window !== 'undefined' ? window.innerHeight : 720,
-  }));
-
   useEffect(() => {
     const onVisibility = () => setIsTabHidden(document.hidden);
-    const onResize = () =>
-      setViewport({w: window.innerWidth, h: window.innerHeight});
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('resize', onResize);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('resize', onResize);
     };
   }, []);
 
@@ -191,36 +181,22 @@ export function FinalSequenceView({
     return items;
   }, [data.whisperPhrases]);
 
-  const act1Active = !startAtFinal && elapsedMs < 8400;
-  const act1Gathered = elapsedMs >= 1650;
-  const act1FadeOut = elapsedMs >= 6400;
-
-  const act2Active = !startAtFinal && elapsedMs >= 7900 && elapsedMs < 17400;
-  const act2Line1 = elapsedMs >= 8300 && elapsedMs < 15600;
-  const act2Line2 = elapsedMs >= 12300 && elapsedMs < 15600;
-
-  const act3Active = !startAtFinal && elapsedMs >= 16900 && elapsedMs < 24400;
-  const act3Visible = elapsedMs >= 17300 && elapsedMs < 22500;
-
-  const act4Active = !startAtFinal && elapsedMs >= 23900 && elapsedMs < 39400;
-  const act4FadeOut = elapsedMs >= 37700;
-  const act4Caption1 = elapsedMs >= 32500 && !act4FadeOut;
-  const act4Caption2 = elapsedMs >= 34400 && !act4FadeOut;
-  const act4Caption3 = elapsedMs >= 35700 && !act4FadeOut;
-
-  const act5Active = startAtFinal || elapsedMs >= 38800;
-  const act5Elapsed = startAtFinal ? 20000 : Math.max(0, elapsedMs - 39000);
-  const act5ThankYou = !startAtFinal && elapsedMs >= 42000 && elapsedMs < 46700;
-  const act5Final = startAtFinal || elapsedMs >= 48500;
+  const act1Active = !startAtFinal && elapsedMs < 22000;
+  const act2Active = !startAtFinal && elapsedMs >= 65900 && elapsedMs < 75400;
+  const act2Line1 = elapsedMs >= 66300 && elapsedMs < 73600;
+  const act2Line2 = elapsedMs >= 70300 && elapsedMs < 73600;
+  const act3Active = !startAtFinal && elapsedMs >= 74900 && elapsedMs < 91300;
+  const act3Visible = elapsedMs >= 75300 && elapsedMs < 90300;
+  const act4Active = !startAtFinal && elapsedMs >= 90800 && elapsedMs < 106300;
+  const act4FadeOut = elapsedMs >= 104600;
+  const act4Caption1 = elapsedMs >= 99400 && !act4FadeOut;
+  const act4Caption2 = elapsedMs >= 101300 && !act4FadeOut;
+  const act4Caption3 = elapsedMs >= 102600 && !act4FadeOut;
+  const act5Active = startAtFinal || elapsedMs >= 105700;
+  const act5Elapsed = startAtFinal ? 20000 : Math.max(0, elapsedMs - 105900);
+  const act5ThankYou = !startAtFinal && elapsedMs >= 108900 && elapsedMs < 113600;
+  const act5Final = startAtFinal || elapsedMs >= 115400;
   const act5Ended = startAtFinal || elapsedMs >= sequenceEndMs;
-
-  const wordCount = data.memoryWords.length;
-  const stepY = Math.min(
-    44,
-    Math.max(30, (viewport.h * 0.58) / Math.max(1, wordCount - 1)),
-  );
-  const columnStartY = viewport.h / 2 - (stepY * (wordCount - 1)) / 2;
-  const targetFontSize = viewport.w < 480 ? 17 : 20;
 
   return (
     <main
@@ -229,40 +205,12 @@ export function FinalSequenceView({
       }`}
       data-sequence="final"
     >
+      <FinalSoundtrack audio={soundtrack} elapsed={elapsedMs} hidden={isTabHidden} skip={startAtFinal} end={sequenceEndMs} />
       <div className="cine-grain" aria-hidden="true" />
 
-      {act1Active && (
-        <section
-          className={`cine-layer cine-remains${act1FadeOut ? ' is-out' : ''}`}
-          aria-hidden="true"
-        >
-          {data.memoryWords.map((word, index) => {
-            const orig = origins?.[index];
-            const startX = orig ? orig.x : viewport.w / 2;
-            const startY = orig ? orig.y : columnStartY + index * stepY;
-            const startSize = orig ? orig.fontSize : 18;
-            const targetX = viewport.w / 2;
-            const targetY = columnStartY + index * stepY;
-            const x = act1Gathered ? targetX : startX;
-            const y = act1Gathered ? targetY : startY;
-            const fontSize = act1Gathered ? targetFontSize : startSize;
-
-            return (
-              <span
-                key={word}
-                className={`remains-word${act1Gathered ? ' is-gathered' : ''}`}
-                style={{
-                  transform: `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`,
-                  fontSize: `${fontSize}px`,
-                  transitionDelay: act1Gathered ? `${index * 90}ms` : '0ms',
-                }}
-              >
-                {word}
-              </span>
-            );
-          })}
-        </section>
-      )}
+      {act1Active && <WordExtraction origins={origins} words={data.memoryWords} elapsed={elapsedMs} />}
+      {!startAtFinal && elapsedMs >= 22000 && elapsedMs < 58000 && <AnswerMeanings data={data} elapsed={elapsedMs} />}
+      {!startAtFinal && elapsedMs >= 58000 && elapsedMs < 65900 && <BlackReveal line={data.revealLine} elapsed={elapsedMs} />}
 
       {act2Active && (
         <section className="cine-layer cine-center-col" aria-live="polite">
@@ -284,19 +232,9 @@ export function FinalSequenceView({
       )}
 
       {act3Active && (
-        <section className="cine-layer cine-center-col" aria-hidden="true">
-          <div className={`cine-distance-wrap${act3Visible ? ' is-in' : ''}`}>
-            <img
-              className="cine-distance-img"
-              src={
-                prefersReducedMotion
-                  ? data.distanceStillUrl
-                  : data.distanceGifUrl
-              }
-              alt=""
-              decoding="async"
-              referrerPolicy="no-referrer"
-            />
+        <section className="cine-layer cine-center-col">
+          <div className={`cine-distance-wrap preview-distance-wrap${act3Visible ? ' is-in' : ''}`}>
+            <DistanceVideo data={data} elapsed={elapsedMs} hidden={isTabHidden} />
           </div>
         </section>
       )}
@@ -345,7 +283,7 @@ export function FinalSequenceView({
 
             {data.constellationNodes.slice(0, -1).map((node, idx) => {
               const next = data.constellationNodes[idx + 1];
-              const revealAt = 24600 + (idx + 1) * 650;
+              const revealAt = 91500 + (idx + 1) * 650;
               const isDrawn = elapsedMs >= revealAt;
               return (
                 <line
@@ -361,7 +299,7 @@ export function FinalSequenceView({
             })}
 
             {data.constellationNodes.map((node, idx) => {
-              const revealAt = 24300 + idx * 650;
+              const revealAt = 91200 + idx * 650;
               const isLit = elapsedMs >= revealAt;
               const isWordActive =
                 !node.isAnchor &&

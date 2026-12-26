@@ -366,6 +366,26 @@ export const PRIVATE_ASSETS: Record<string, PrivateAssetSpec> = {
     minPhase: 11,
     requiresCompleted10: true,
   },
+  'final-sequence-video': {
+    key: 'final-sequence-video',
+    blobPathname: 'private-assets/final-sequence-video.mp4',
+    localFilename: 'final-sequence-video.mp4',
+    downloadName: 'final-sequence-video.mp4',
+    contentType: 'video/mp4',
+    minPhase: 11,
+    requiresCompleted10: true,
+    preferPresigned: true,
+  },
+  'final-sequence-audio': {
+    key: 'final-sequence-audio',
+    blobPathname: 'private-assets/final-sequence-audio.mp3',
+    localFilename: 'final-sequence-audio.mp3',
+    downloadName: 'final-sequence-audio.mp3',
+    contentType: 'audio/mpeg',
+    minPhase: 11,
+    requiresCompleted10: true,
+    preferPresigned: true,
+  },
   'final-distance': {
     key: 'final-distance',
     blobPathname: 'private-assets/final-distance.gif',
@@ -803,7 +823,12 @@ const LETTER_PARAGRAPHS: ReadonlyArray<ReadonlyArray<LetterSegment>> = [
 export function getFinalSequencePayload(): FinalSequencePayload {
   return {
     memoryWords: MEMORY_WORDS,
-    sequenceEndMs: 52000,
+    sequenceEndMs: 118900,
+    answerMeanings: ["because of all those nights we spent looking for survival games together.", "because i wanted to remember how you liked your coffee.", "because i loved hearing about the little village you grew up in.", "because the way you spoke about your patients told me so much about you.", "because i still remember teaching you how to take those corners.", "because somehow that conversation ended up being about getting married.", "because i can't listen to that song without thinking of you anymore.", "because it was the first movie we watched together.", "because you once called me yours, and i've never forgotten that.", "because june 21st is the day you were born."],
+    revealLine: "you gave me every answer long before i ever asked you a question.",
+    distanceVideoUrl: '/api/asset/final-sequence-video',
+    soundtrackUrl: '/api/asset/final-sequence-audio',
+    videoCaptions: ["somewhere, i was living my own little life.", "and somewhere else, you were living yours.", "then your ordinary days became part of mine."],
     constellationNodes: [
       {id: 'M', x: 88, y: 342, isAnchor: true, label: 'M.', labelDy: 24},
       {id: '01', x: 164, y: 264, label: 'survival', wordIndex: 0, labelDy: -16},

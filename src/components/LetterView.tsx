@@ -9,7 +9,9 @@ import {
   preloadEnvelopeAudio,
 } from '../utils/envelopeAudio';
 import {AnswerForm} from './AnswerForm';
-import {FinalSequenceView, MemoryOrigin} from './FinalSequenceView';
+import {FinalSequenceView} from './FinalSequenceView';
+import type {MemoryOrigin} from './FinalSequenceEffects';
+import {createFinalSoundtrack} from './FinalSequenceEffects';
 
 type EndingMode = 'reading' | 'dissolving' | 'sequence' | 'final';
 
@@ -36,9 +38,10 @@ export function LetterView({
   const [finalData, setFinalData] = useState<FinalSequencePayload | null>(
     payload.finalSequence ?? null,
   );
-  const [origins, setOrigins] = useState<ReadonlyArray<MemoryOrigin> | null>(
+  const [origins, setOrigins] = useState<MemoryOrigin | null>(
     null,
   );
+  const [soundtrack, setSoundtrack] = useState<HTMLAudioElement | null>(null);
   const [envelopeOpen, setEnvelopeOpen] = useState(
     phase !== '11' ||
       payload.mode === 'final' ||
@@ -56,6 +59,7 @@ export function LetterView({
     setMode(payload.mode === 'final' ? 'final' : 'reading');
     setFinalData(payload.finalSequence ?? null);
     setOrigins(null);
+    setSoundtrack(null);
     setEnvelopeOpen(
       phase !== '11' ||
         payload.mode === 'final' ||
@@ -126,33 +130,9 @@ export function LetterView({
     }, prefersReducedMotion ? 0 : 1300);
   };
 
-  const captureMemoryOrigins = (): ReadonlyArray<MemoryOrigin> => {
-    const root = articleRef.current;
-    const words = payload.memoryWords ?? [];
-    if (!root) return [];
-
-    return words.map((word, index) => {
-      const el = root.querySelector<HTMLElement>(
-        `[data-memory-index="${index}"]`,
-      );
-      if (!el) {
-        return {
-          text: word,
-          x: window.innerWidth / 2,
-          y: window.innerHeight / 2,
-          fontSize: 18,
-        };
-      }
-      const rect = el.getBoundingClientRect();
-      const computed = window.getComputedStyle(el);
-      return {
-        text: word,
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-        fontSize: parseFloat(computed.fontSize) || 18,
-      };
-    });
-  };
+  const captureMemoryOrigins = (): MemoryOrigin => ({
+    html: articleRef.current?.innerHTML || '',
+  });
 
   const handleSuccess = (result: VerifyApiResponse) => {
     if (!result.finalSequence) return;
@@ -170,10 +150,8 @@ export function LetterView({
       return;
     }
 
-    setMode('dissolving');
-    timerRef.current = window.setTimeout(() => {
-      setMode('sequence');
-    }, 1500);
+    setSoundtrack(createFinalSoundtrack(result.finalSequence.soundtrackUrl));
+    setMode('sequence');
   };
 
   if (mode === 'final' && finalData) {
@@ -276,7 +254,7 @@ export function LetterView({
       )}
 
       {showSequence && (
-        <FinalSequenceView data={finalData} origins={origins} />
+        <FinalSequenceView data={finalData} origins={origins} soundtrack={soundtrack} />
       )}
     </>
   );

@@ -18,3 +18,6 @@ server/generated/
 /private/assets/final-sequence-audio.mp3
 /private/audio-sources/
 /.vercel/
+
+# Palimpsest media in Vercel Blob
+/private/assets/final-sequence-poster.jpg

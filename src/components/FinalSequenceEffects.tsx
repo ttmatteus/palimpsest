@@ -157,6 +157,7 @@ export function BlackReveal({line, elapsed}: {line: string; elapsed: number}) {
 export function DistanceVideo({data, elapsed, hidden}: {data: FinalSequencePayload; elapsed: number; hidden: boolean}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const time = Math.max(0, elapsed - 75300), i = Math.min(2, Math.floor(time / 5000)), local = time - i * 5000;
   const showVideo = i === 0;
   useEffect(() => {
@@ -170,13 +171,13 @@ export function DistanceVideo({data, elapsed, hidden}: {data: FinalSequencePaylo
     if (shouldPlay) {
       if (v.paused) void v.play().catch(() => {});
     } else if (!v.paused) v.pause();
-  }, [elapsed, hidden, showVideo]);
+  }, [elapsed, hidden, showVideo, retry]);
   const opacity = Math.max(0, Math.min(1, local / 480, (5000 - local) / 400));
   const videoStyle = {display: showVideo ? undefined : 'none', opacity: Math.max(0, Math.min(1, (5000 - local) / 350))};
   return <figure className={`preview-video-figure${showVideo ? '' : ' is-text-only'}`}>
-    {failed ? <img src={data.distanceGifUrl} className="cine-distance-img preview-distance-video" style={videoStyle} alt="" /> :
-      <video ref={ref} src={data.distanceVideoUrl} className="cine-distance-img preview-distance-video"
-        style={videoStyle} muted playsInline preload="auto" aria-hidden="true" onError={() => setFailed(true)} />}
+    {failed ? <img src={data.distanceStillUrl} className="cine-distance-img preview-distance-video" style={videoStyle} alt="" /> :
+      <video ref={ref} src={data.distanceVideoUrl + (retry ? '?retry=1' : '')} poster={data.distanceStillUrl} className="cine-distance-img preview-distance-video"
+        style={videoStyle} muted playsInline preload="auto" aria-hidden="true" onError={() => retry ? setFailed(true) : setRetry(1)} />}
     <figcaption className="preview-video-caption" style={{opacity}}>{data.videoCaptions[i]}</figcaption>
   </figure>;
 }

@@ -231,7 +231,7 @@ export function FinalSequenceView({
         </section>
       )}
 
-      {!startAtFinal && storyElapsed < 91300 && (
+      {!startAtFinal && storyElapsed >= 65500 && storyElapsed < 91300 && (
         <section className="cine-layer cine-center-col" style={{visibility:act3Active?'visible':'hidden',pointerEvents:'none'}}>
           <div className={`cine-distance-wrap preview-distance-wrap${act3Visible ? ' is-in' : ''}`}>
             <DistanceVideo data={data} elapsed={storyElapsed} hidden={isTabHidden || inspectPaused} />

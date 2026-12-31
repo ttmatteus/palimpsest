@@ -7,3 +7,14 @@ server/generated/
 *.log
 .env*
 !.env.example
+
+.env*
+
+# Palimpsest media in Vercel Blob
+/private/assets/memory-*.png
+/private/assets/memory-motion-*.mp4
+/private/assets/final-memory-audio.mp3
+/private/assets/final-sequence-video.mp4
+/private/assets/final-sequence-audio.mp3
+/private/audio-sources/
+/.vercel/

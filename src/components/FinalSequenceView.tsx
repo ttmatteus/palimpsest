@@ -1,8 +1,10 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import type {FinalSequencePayload} from '../types';
 
-import {WordExtraction, AnswerMeanings, BlackReveal, DistanceVideo, FinalSoundtrack} from './FinalSequenceEffects';
+import {WordExtraction, AnswerMeanings, MemoryIntro, BlackReveal, DistanceVideo, FinalSoundtrack} from './FinalSequenceEffects';
 import type {MemoryOrigin} from './FinalSequenceEffects';
+import {MemoryConstellation, MemoryArchive} from './MemoryEvolution';
+import {EXTRACTION_END_MS, MEANINGS_START_MS, MEANINGS_END_MS, MEANINGS_EXTENSION_MS, originalStoryTime} from '../utils/memoryTimeline';
 export type {MemoryOrigin} from './FinalSequenceEffects';
 
 function mulberry32(seed: number): () => number {
@@ -67,6 +69,15 @@ export function FinalSequenceView({
   const [elapsedMs, setElapsedMs] = useState<number>(
     startAtFinal ? sequenceEndMs : 0,
   );
+  const inspector = typeof window !== 'undefined' && window.location.hostname === '127.0.0.1' && new URLSearchParams(window.location.search).has('inspect');
+  const [inspectPaused,setInspectPaused]=useState(false);
+  const [inspectRevision,setInspectRevision]=useState(0);
+  const [archiveOpen,setArchiveOpen]=useState(false);
+  const [rabbitClick,setRabbitClick]=useState(0);
+  const whisperRef=useRef<HTMLDivElement>(null);
+  const rabbitTimer=useRef<number|null>(null);
+  const [rabbitJump,setRabbitJump]=useState(false);
+  useEffect(()=>()=>{if(rabbitTimer.current!==null)window.clearTimeout(rabbitTimer.current);},[]);
   const [isTabHidden, setIsTabHidden] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.hidden : false,
   );
@@ -79,7 +90,7 @@ export function FinalSequenceView({
   }, []);
 
   useEffect(() => {
-    if (startAtFinal || isTabHidden) return;
+    if (startAtFinal || isTabHidden || inspectPaused) return;
     if (elapsedMs >= sequenceEndMs) return;
 
     let rafId = 0;
@@ -99,21 +110,7 @@ export function FinalSequenceView({
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startAtFinal, isTabHidden, sequenceEndMs]);
-
-  const bgStars = useMemo<ReadonlyArray<BgStar>>(() => {
-    const rand = mulberry32(14991606);
-    const list: BgStar[] = [];
-    for (let i = 0; i < 96; i++) {
-      list.push({
-        x: Math.round(rand() * 1000 * 10) / 10,
-        y: Math.round(rand() * 560 * 10) / 10,
-        r: 0.45 + rand() * 1.15,
-        opacity: 0.08 + rand() * 0.28,
-      });
-    }
-    return list;
-  }, []);
+  }, [startAtFinal, isTabHidden, sequenceEndMs, inspectPaused, inspectRevision]);
 
   const whispers = useMemo<ReadonlyArray<WhisperItem>>(() => {
     const rand = mulberry32(20260709);
@@ -181,36 +178,39 @@ export function FinalSequenceView({
     return items;
   }, [data.whisperPhrases]);
 
-  const act1Active = !startAtFinal && elapsedMs < 22000;
-  const act2Active = !startAtFinal && elapsedMs >= 65900 && elapsedMs < 75400;
-  const act2Line1 = elapsedMs >= 66300 && elapsedMs < 73600;
-  const act2Line2 = elapsedMs >= 70300 && elapsedMs < 73600;
-  const act3Active = !startAtFinal && elapsedMs >= 74900 && elapsedMs < 91300;
-  const act3Visible = elapsedMs >= 75300 && elapsedMs < 90300;
-  const act4Active = !startAtFinal && elapsedMs >= 90800 && elapsedMs < 106300;
-  const act4FadeOut = elapsedMs >= 104600;
-  const act4Caption1 = elapsedMs >= 99400 && !act4FadeOut;
-  const act4Caption2 = elapsedMs >= 101300 && !act4FadeOut;
-  const act4Caption3 = elapsedMs >= 102600 && !act4FadeOut;
-  const act5Active = startAtFinal || elapsedMs >= 105700;
-  const act5Elapsed = startAtFinal ? 20000 : Math.max(0, elapsedMs - 105900);
-  const act5ThankYou = !startAtFinal && elapsedMs >= 108900 && elapsedMs < 113600;
-  const act5Final = startAtFinal || elapsedMs >= 115400;
+  const storyElapsed = originalStoryTime(elapsedMs);
+  const act1Active = !startAtFinal && storyElapsed < 22000;
+  const act2Active = !startAtFinal && storyElapsed >= 65900 && storyElapsed < 75400;
+  const act2Line1 = storyElapsed >= 66300 && storyElapsed < 73600;
+  const act2Line2 = storyElapsed >= 70300 && storyElapsed < 73600;
+  const act3Active = !startAtFinal && storyElapsed >= 74900 && storyElapsed < 91300;
+  const act3Visible = storyElapsed >= 75300 && storyElapsed < 90300;
+  const act4Active = !startAtFinal && storyElapsed >= 90800 && storyElapsed < 106300;
+  const act4FadeOut = storyElapsed >= 104600;
+  const act4Caption1 = storyElapsed >= 99400 && !act4FadeOut;
+  const act4Caption2 = storyElapsed >= 101300 && !act4FadeOut;
+  const act4Caption3 = storyElapsed >= 102600 && !act4FadeOut;
+  const act5Active = startAtFinal || storyElapsed >= 105700;
+  const act5Elapsed = startAtFinal ? 20000 : Math.max(0, storyElapsed - 105900);
+  const act5ThankYou = !startAtFinal && storyElapsed >= 108900 && storyElapsed < 113600;
+  const act5Final = startAtFinal || storyElapsed >= 115400;
   const act5Ended = startAtFinal || elapsedMs >= sequenceEndMs;
 
   return (
     <main
-      className={`cine-root${isTabHidden ? ' is-paused' : ''}${
+      className={`cine-root${isTabHidden || inspectPaused ? ' is-paused' : ''}${
         prefersReducedMotion ? ' is-reduced' : ''
       }`}
       data-sequence="final"
     >
-      <FinalSoundtrack audio={soundtrack} elapsed={elapsedMs} hidden={isTabHidden} skip={startAtFinal} end={sequenceEndMs} />
+      <FinalSoundtrack audio={soundtrack} elapsed={elapsedMs} hidden={isTabHidden || inspectPaused} skip={startAtFinal} end={sequenceEndMs} />
       <div className="cine-grain" aria-hidden="true" />
 
-      {act1Active && <WordExtraction origins={origins} words={data.memoryWords} elapsed={elapsedMs} />}
-      {!startAtFinal && elapsedMs >= 22000 && elapsedMs < 58000 && <AnswerMeanings data={data} elapsed={elapsedMs} />}
-      {!startAtFinal && elapsedMs >= 58000 && elapsedMs < 65900 && <BlackReveal line={data.revealLine} elapsed={elapsedMs} />}
+      {!startAtFinal && <MemoryConstellation data={data} elapsed={storyElapsed} />}
+      {act1Active && <WordExtraction origins={origins} words={data.memoryWords} elapsed={storyElapsed} />}
+      {!startAtFinal && elapsedMs >= EXTRACTION_END_MS && elapsedMs < MEANINGS_START_MS && <MemoryIntro line={data.memoryIntroLine} elapsed={elapsedMs} />}
+      {!startAtFinal && elapsedMs < MEANINGS_END_MS && <AnswerMeanings data={data} elapsed={elapsedMs} paused={isTabHidden || inspectPaused} />}
+      {!startAtFinal && storyElapsed >= 58000 && storyElapsed < 65900 && <BlackReveal line={data.revealLine} elapsed={storyElapsed} />}
 
       {act2Active && (
         <section className="cine-layer cine-center-col" aria-live="polite">
@@ -231,126 +231,22 @@ export function FinalSequenceView({
         </section>
       )}
 
-      {act3Active && (
-        <section className="cine-layer cine-center-col">
+      {!startAtFinal && storyElapsed < 91300 && (
+        <section className="cine-layer cine-center-col" style={{visibility:act3Active?'visible':'hidden',pointerEvents:'none'}}>
           <div className={`cine-distance-wrap preview-distance-wrap${act3Visible ? ' is-in' : ''}`}>
-            <DistanceVideo data={data} elapsed={elapsedMs} hidden={isTabHidden} />
+            <DistanceVideo data={data} elapsed={storyElapsed} hidden={isTabHidden || inspectPaused} />
           </div>
         </section>
       )}
 
       {act4Active && (
         <section
-          className={`cine-layer cine-constellation-wrap${
+          className={`cine-layer cine-constellation-wrap memory-constellation-captions${
             act4FadeOut ? ' is-out' : ''
           }`}
           aria-live="polite"
         >
-          <svg
-            className="cine-constellation-svg"
-            viewBox="0 0 1000 560"
-            role="img"
-            aria-label={data.constellationAriaLabel}
-          >
-            <circle
-              cx="504"
-              cy="265"
-              r="235"
-              fill="none"
-              stroke="rgba(197,193,186,0.05)"
-              strokeWidth="0.7"
-              strokeDasharray="2 7"
-            />
-            <line
-              x1="40"
-              y1="265"
-              x2="968"
-              y2="265"
-              stroke="rgba(197,193,186,0.035)"
-              strokeWidth="0.6"
-            />
-
-            {bgStars.map((star, idx) => (
-              <circle
-                key={`bg-${idx}`}
-                cx={star.x}
-                cy={star.y}
-                r={star.r}
-                fill="#c5c1ba"
-                opacity={star.opacity}
-              />
-            ))}
-
-            {data.constellationNodes.slice(0, -1).map((node, idx) => {
-              const next = data.constellationNodes[idx + 1];
-              const revealAt = 91500 + (idx + 1) * 650;
-              const isDrawn = elapsedMs >= revealAt;
-              return (
-                <line
-                  key={`edge-${idx}`}
-                  x1={node.x}
-                  y1={node.y}
-                  x2={next.x}
-                  y2={next.y}
-                  pathLength={1}
-                  className={`cine-star-edge${isDrawn ? ' is-drawn' : ''}`}
-                />
-              );
-            })}
-
-            {data.constellationNodes.map((node, idx) => {
-              const revealAt = 91200 + idx * 650;
-              const isLit = elapsedMs >= revealAt;
-              const isWordActive =
-                !node.isAnchor &&
-                elapsedMs >= revealAt &&
-                elapsedMs < revealAt + 1450;
-
-              return (
-                <g
-                  key={node.id}
-                  className={`cine-star-node${isLit ? ' is-in' : ''}`}
-                >
-                  {node.isAnchor && (
-                    <circle
-                      cx={node.x}
-                      cy={node.y}
-                      r={11}
-                      fill="rgba(226,221,212,0.09)"
-                    />
-                  )}
-                  <circle
-                    cx={node.x}
-                    cy={node.y}
-                    r={node.isAnchor ? 3.8 : 2.3}
-                    fill={node.isAnchor ? '#f0ece4' : '#c8c3ba'}
-                  />
-                  {node.isAnchor ? (
-                    <text
-                      x={node.x}
-                      y={node.y + node.labelDy}
-                      textAnchor="middle"
-                      className="cine-star-anchor-label"
-                    >
-                      {node.label}
-                    </text>
-                  ) : (
-                    <text
-                      x={node.x}
-                      y={node.y + node.labelDy}
-                      textAnchor="middle"
-                      className={`cine-star-word${
-                        isWordActive ? ' is-in' : ''
-                      }`}
-                    >
-                      {node.label}
-                    </text>
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-
+          {/* The same stars from the explanation sequence persist in MemoryConstellation. */}
           <div className="cine-constellation-captions">
             <p
               className={`cine-line cine-font-cyrillic cine-line-soft${
@@ -378,8 +274,13 @@ export function FinalSequenceView({
       )}
 
       {act5Active && (
-        <section className="cine-layer cine-whisper-stage">
-          <div className="cine-whisper-wall" aria-hidden="true">
+        <section className="cine-layer cine-whisper-stage" inert={archiveOpen} onPointerMove={event=>{
+          if(prefersReducedMotion||!whisperRef.current||event.pointerType==='touch')return;
+          whisperRef.current.style.setProperty('--pointer-x',((event.clientX/window.innerWidth-.5)*14)+'px');
+          whisperRef.current.style.setProperty('--pointer-y',((event.clientY/window.innerHeight-.5)*10)+'px');
+        }} onPointerLeave={()=>{whisperRef.current?.style.setProperty('--pointer-x','0px');whisperRef.current?.style.setProperty('--pointer-y','0px');}}>
+
+          <div ref={whisperRef} className="cine-whisper-wall memory-whisper-wall" aria-hidden="true">
             {whispers.map((item, idx) => {
               const visible = startAtFinal || act5Elapsed >= item.appearDelay;
               return (
@@ -435,26 +336,33 @@ export function FinalSequenceView({
                 {data.signature}
               </p>
               <div className="cine-rabbit-loop-wrap">
-                <img
-                  className="cine-rabbit-loop"
-                  src={data.rabbitLoopUrl}
-                  alt="A small rabbit hopping quietly in place."
-                  decoding="async"
-                  draggable={false}
-                />
+                <button type="button" className={'memory-rabbit-button'+(rabbitJump?' is-jumping':'')} disabled={!act5Final}
+                  aria-label="Give the rabbit a little love" onClick={()=>{
+                    if(rabbitTimer.current!==null)window.clearTimeout(rabbitTimer.current);
+                    setRabbitClick(v=>v+1);setRabbitJump(true);
+                    rabbitTimer.current=window.setTimeout(()=>setRabbitJump(false),1000);
+                  }}>
+                  <img className="cine-rabbit-loop" src={data.rabbitLoopUrl} alt="A small rabbit hopping quietly in place." decoding="async" draggable={false}/>
+                  {rabbitJump&&<span className="memory-rabbit-heart" key={rabbitClick} aria-hidden="true">{'\u2661'}</span>}
+                </button>
               </div>
               {act5Ended && (
-                <a
-                  className="cine-replay-letter cine-font-latin"
-                  href={data.letterReplayUrl}
-                >
-                  read the letter again
-                </a>
+                <div className="memory-final-links">
+                  <a className="cine-replay-letter cine-font-latin" href={data.letterReplayUrl}>read the letter again</a>
+                  <button type="button" className="cine-replay-letter cine-font-latin memory-archive-link" onClick={()=>setArchiveOpen(true)}>our constellation</button>
+                </div>
               )}
             </div>
           </div>
         </section>
       )}
+      {archiveOpen&&<MemoryArchive data={data} onClose={()=>{setArchiveOpen(false);window.requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.memory-archive-link')?.focus());}}/>}
+      {inspector&&!startAtFinal&&!archiveOpen&&<div className="memory-inspector">
+        {[['extraction',3000],['intro',EXTRACTION_END_MS+2700],['meanings',MEANINGS_START_MS+1400],['reveal',59000+MEANINGS_EXTENSION_MS],['videos',76000+MEANINGS_EXTENSION_MS],['constellation',98200+MEANINGS_EXTENSION_MS],['ending',sequenceEndMs]].map(([label,time])=><button key={label} onClick={()=>{setElapsedMs(Number(time));setInspectPaused(true);setInspectRevision(v=>v+1);}}>{label}</button>)}
+        <button onClick={()=>setInspectPaused(v=>!v)}>{inspectPaused?'play':'pause'}</button>
+        <input aria-label="Preview timeline" type="range" min={0} max={sequenceEndMs} step={100} value={elapsedMs} onChange={e=>{setElapsedMs(Number(e.target.value));setInspectPaused(true);setInspectRevision(v=>v+1);}}/>
+        <span>{(elapsedMs/1000).toFixed(1)}s</span>
+      </div>}
     </main>
   );
 }

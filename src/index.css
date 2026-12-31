@@ -2251,6 +2251,7 @@
 .extract-token.is-arrived{color:#c5b9aa;text-shadow:none;}
 .preview-video-figure{margin:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;}
 .preview-video-caption{font-family:IM Fell English,Georgia,serif;font-size:clamp(15px,2vw,23px);font-style:italic;line-height:1.45;color:#d1c7b8;text-align:center;min-height:2.9em;max-width:95%;padding:0 6px;box-sizing:border-box;}
+.preview-video-figure.is-text-only .preview-video-caption{min-height:0;margin:0;font-size:clamp(20px,3vw,27px);max-width:min(95%,670px);text-wrap:balance;}
 @media(max-width:699px){.extract-pane{left:1%;width:61%;}.extract-paper.final-letter{padding:22px 12px 70px;font-size:14px;line-height:1.55;}.extract-token{letter-spacing:0;}.preview-video-figure{gap:11px;}}
 
 .answer-meaning-stage{display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;}
@@ -2263,3 +2264,82 @@
 .preview-distance-wrap{width:min(92vw,980px)!important;transition:opacity .65s ease!important}
 .preview-distance-video{filter:none!important;-webkit-mask-image:none!important;mask-image:none!important;max-height:68svh;object-fit:contain;aspect-ratio:720/358}
 .final-sound-retry{position:fixed;z-index:55;bottom:24px;right:24px;color:#c5c1ba;background:#161413;border:1px solid #3a342e;padding:7px 12px;font:12px IBM Plex Mono,monospace;cursor:pointer}
+
+/* Palimpsest — the recovered archive. All art comes from the existing plates. */
+.extract-paper .memory-anchor.is-extracted{opacity:.075;color:transparent;text-shadow:0 0 2px rgba(197,185,167,.12);border-bottom:1px solid rgba(197,185,167,.14)}
+.extract-paper .memory-anchor.is-picked{color:#e9ddc8;text-shadow:0 0 11px #c9b69877}
+.extract-token:not(.is-arrived){text-shadow:0 0 calc(5px + var(--memory-lift,0)*11px) #dbc7a660}
+/* Static memory photographs: preserve their original VHS colors and full frame. */
+.memory-meaning-stage{isolation:isolate;overflow:hidden;padding:clamp(20px,4svh,36px) 16px 23svh}
+.memory-meaning-frame{display:flex;flex-direction:column;align-items:center;gap:clamp(17px,3svh,27px);width:min(90vw,760px)}
+.memory-photo{display:block;width:min(90vw,760px,77svh);aspect-ratio:16/9;object-fit:contain;max-height:43.3svh;background:#080707;box-shadow:0 0 38px #0005}
+.memory-meaning-card{position:relative;z-index:2;gap:10px;width:100%;text-shadow:0 2px 9px #000}
+.memory-meaning-card .answer-meaning-word{font-size:clamp(25px,4.6vw,38px);color:#e9dfd1;line-height:1.2}
+.memory-meaning-card .answer-meaning-why{color:#c2b7a7;font-size:clamp(17px,2.45vw,21px);max-width:600px;text-wrap:balance}
+.memory-sky{position:fixed;inset:0;z-index:43;pointer-events:none;overflow:hidden}
+.memory-node-label,.memory-anchor-label{font-family:"IM Fell English",Georgia,serif;fill:#cfc4b1;font-style:italic;letter-spacing:.02em}
+.memory-anchor-label{font-size:15px;fill:#f0e3cd}
+.memory-constellation-captions{justify-content:flex-end;padding-bottom:clamp(44px,12svh,115px);pointer-events:none;z-index:44}
+.memory-constellation-captions .cine-constellation-captions{margin-top:0;min-height:110px;}
+.memory-whisper-wall{transform:translate3d(var(--pointer-x,0),var(--pointer-y,0),0);transition:transform .65s ease-out}
+.memory-rabbit-button{border:0;background:none;position:relative;display:block;padding:0;pointer-events:auto;cursor:pointer;outline-offset:4px;transform-origin:50% 90%}
+.memory-rabbit-button:disabled{cursor:default;pointer-events:none}
+.memory-rabbit-button:focus-visible{outline:1px solid #b7a48a}
+.memory-rabbit-button:hover:not(:disabled){filter:brightness(1.07)}
+.memory-rabbit-button.is-jumping .cine-rabbit-loop{animation:memoryRabbitJump .72s cubic-bezier(.23,.68,.38,1)}
+@keyframes memoryRabbitJump{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px) rotate(-1deg)}}
+.memory-rabbit-heart{position:absolute;left:50%;top:8px;color:#d0aa99;font-size:24px;line-height:1;font-family:Georgia,serif;animation:memoryHeart 1s ease-out both;pointer-events:none}
+@keyframes memoryHeart{0%{transform:translate(-50%,4px) scale(.55);opacity:0}25%{opacity:.95}100%{transform:translate(-50%,-32px) scale(1.02);opacity:0}}
+.memory-final-links{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.memory-archive-link{padding:12px 10px;background:none;border:0;cursor:pointer}
+.memory-archive{position:fixed;inset:0;z-index:60;background:#050504;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;animation:memoryArchiveIn .55s ease both;overflow:auto}
+@keyframes memoryArchiveIn{from{opacity:0}to{opacity:1}}
+.memory-archive-close{position:absolute;top:clamp(16px,4vh,34px);right:clamp(16px,4vw,42px);border:none;background:transparent;font:italic 15px Georgia,serif;color:#a49a8a;padding:12px;cursor:pointer}
+.memory-archive-chart{display:block;width:min(95%,900px);height:auto;max-height:54svh;overflow:visible}
+.archive-star:is([role=button]){cursor:pointer;outline:none}
+.archive-star:focus-visible .archive-hit{stroke:#d1bf9e;stroke-width:1}
+.archive-star:hover .archive-halo{r:17;opacity:.13}
+.archive-anchor,.archive-label{font:italic 15px Georgia,serif;fill:#b1a898}.archive-anchor{font-size:17px;fill:#e6d9c2}
+.archive-star.is-selected .archive-label{fill:#ece0ca}
+.memory-archive-detail{min-height:102px;max-width:560px;text-align:center;display:flex;flex-direction:column;gap:14px;justify-content:center;animation:memoryArchiveIn .45s ease}
+.memory-archive-nav{display:flex;gap:24px;align-items:center}.memory-archive-nav button{background:transparent;border:1px solid #4c453b;color:#c6baa4;padding:7px 15px;border-radius:2px;cursor:pointer}
+.memory-inspector{position:fixed;z-index:99;left:50%;bottom:9px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;padding:5px 7px;background:#141412e8;border:1px solid #45413a;border-radius:5px;max-width:calc(100vw - 14px);overflow-x:auto;font:10px system-ui,sans-serif;color:#c4bba9}
+.memory-inspector button{border:1px solid #3c3832;padding:5px 6px;color:#c4bba9;background:#1a1816;white-space:nowrap;cursor:pointer}
+.memory-inspector input{max-width:110px;min-width:60px;accent-color:#b1a18a}.memory-inspector span{white-space:nowrap}
+@media(max-width:600px){
+ .memory-meaning-card .answer-meaning-why{max-width:90vw;font-size:17px;line-height:1.55}
+ .memory-meaning-card .answer-meaning-word{font-size:30px}
+ .memory-constellation-captions{padding-bottom:14svh}
+ .memory-archive{padding:18px 12px;gap:10px}
+ .memory-archive-chart{width:100%;max-height:47svh}
+ .memory-archive-detail{min-height:140px;padding:0 16px}
+ .memory-final-links{gap:2px}
+ .memory-inspector{width:max-content}
+ .memory-anchor-label{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .memory-whisper-wall{transform:none;transition:none}
+ .memory-rabbit-button.is-jumping .cine-rabbit-loop,.memory-rabbit-heart{animation:none}
+ .memory-rabbit-heart{opacity:.8}
+ .memory-archive,.memory-archive-detail{animation:none}
+}
+.extract-token:not(.is-arrived){filter:blur(calc(var(--memory-lift,0)*.4px))}
+.memory-archive-close:focus-visible,.memory-archive-nav button:focus-visible{outline:1px solid #d2c2a7;outline-offset:3px}
+@media(max-width:600px){
+ .memory-archive-chart{width:min(95%,345px);max-height:50svh}
+ .archive-label{font-size:11.5px}
+ .archive-anchor{font-size:14px}
+ .memory-constellation-captions .cine-constellation-captions{min-height:100px}
+}
+
+/* Simple film subtitles, without explaining or labeling the memory again. */
+.memory-story-caption{position:relative;z-index:2;display:flex;align-items:flex-start;justify-content:center;width:min(100%,690px);min-height:3.2em;padding:4px 0;color:#ded7cb;text-align:center;font-family:"IM Fell English",Georgia,serif;font-size:clamp(19px,2.7vw,25px);line-height:1.45;text-shadow:0 2px 10px #000}
+.memory-story-caption p{margin:0;max-width:650px;text-wrap:balance}
+@media(max-width:600px){.memory-story-caption{font-size:19px;min-height:4.35em;padding:0 3px}}
+
+/* The memory film has no progress strip; a fixed image plane allows selective dissolves. */
+.memory-meaning-stage{padding:clamp(16px,5svh,48px) 16px}
+.memory-media-stack{position:relative;width:min(90vw,760px,77svh);aspect-ratio:16/9;max-height:43.3svh}
+.memory-visual-layer{position:absolute;inset:0}
+.memory-visual-layer[hidden]{display:none}
+.memory-visual-layer .memory-photo{width:100%;height:100%;max-height:none;box-shadow:none;background:#080707}

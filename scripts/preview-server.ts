@@ -66,6 +66,12 @@ app.get('/__preview/fake', async (req, res) => {
   res.type('html').send(injected);
 });
 
+app.get('/__preview/reveal', (req, res) => {
+  const previewSession: SessionData = {v:1,maxPhase:11,completed10:true,iat:Math.floor(Date.now()/1000)};
+  res.setHeader('Set-Cookie',serializeSessionCookie(previewSession,req));
+  res.redirect('/the-last-word/?replay'+(req.query.inspect?'&inspect=1':''));
+});
+
 app.get('/__preview/letter', (req, res) => {
   const previewSession: SessionData = {
     v: 1,
@@ -87,7 +93,7 @@ app.get('/robots.txt', (req, res) => void robotsHandler(req, res));
 app.get('/lacuna/catalog.xml', (req, res) => void catalogHandler(req, res));
 app.use((req, res) => void pageHandler(req, res));
 
-const port = 3001;
+const port = 37815;
 app.listen(port, '127.0.0.1', () => {
   console.log(`PALIMPSEST preview server listening on http://127.0.0.1:${port}`);
 });

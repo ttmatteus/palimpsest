@@ -1,5 +1,7 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import type {FinalSequencePayload} from '../types';
+import {MemoryVisual} from './MemoryEvolution';
+import {getMeaningSlot, getStoryCaption, MEANING_SLOTS, MEANINGS_START_MS, MEANINGS_END_MS, EXTRACTION_END_MS, storyPosition} from '../utils/memoryTimeline';
 
 export interface MemoryOrigin {
   html: string;
@@ -63,9 +65,9 @@ export function WordExtraction({origins, words, elapsed}: {
       const index = Number(el.dataset.memoryIndex);
       const done = elapsed >= 17700 || index < slot || (index === slot && progress >= 940);
       el.classList.toggle('is-extracted', done);
-      el.classList.toggle('is-picked', index === active && progress >= 660 && progress < 940);
+      el.classList.toggle('is-picked', index === active && progress >= 560 && progress < 940);
     }
-  }, [active, slot, progress >= 660, progress >= 940, elapsed >= 17700]);
+  }, [active, slot, progress >= 560, progress >= 940, elapsed >= 17700]);
 
   const slide = layout ? (layout.mobile ? .11 : -.055) * layout.screenW * (1 - ease(elapsed / 1700)) : 0;
   const maxScroll = layout ? Math.max(0, layout.total - layout.h) : 0;
@@ -75,7 +77,7 @@ export function WordExtraction({origins, words, elapsed}: {
     : elapsed >= 17700 ? target(words.length - 1)
     : slot === 0 ? target(0) : target(slot - 1) + (target(slot) - target(slot - 1)) * ease(progress / 660)) : 0;
   const letterOpacity = 1 - ease((elapsed - 17700) / 1500);
-  const wordsOpacity = 1 - ease((elapsed - 21300) / 700);
+  const wordsOpacity = 1 - ease((elapsed - 21500) / 500);
 
   return <section className="cine-layer extraction-stage" aria-hidden="true">
     <div ref={pane} className="extract-pane" style={{transform: `translateX(${slide}px)`, opacity: letterOpacity}}>
@@ -85,29 +87,63 @@ export function WordExtraction({origins, words, elapsed}: {
     {layout && order.map((idx, i) => {
       const local = elapsed - 1700 - i * 1600;
       if (local < 940) return null;
-      const src = layout.refs[i], f = ease((local - 940) / 660);
+      const src = layout.refs[i], raw=Math.max(0,Math.min(1,(local-940)/660));
+      const f = 1 - Math.pow(1-raw,3);
       const x0 = layout.baseLeft + slide + src.x, y0 = layout.baseTop + src.y - scroll;
       const gather = ease((elapsed - 17800) / 1700);
-      const tx = layout.screenW * ((layout.mobile ? .805 : .867) * (1 - gather) + .5 * gather);
-      const ty = layout.screenH * .5 + (i - (words.length - 1) / 2) * Math.min(layout.mobile ? 31 : 39, layout.screenH * .071);
-      const px = f >= 1 ? tx : x0 + (tx - x0) * f, py = f >= 1 ? ty : y0 + (ty - y0) * f;
+      const handoff=ease((elapsed-20500)/1500);
+      const railSpread=Math.min(layout.screenW*.72,450);
+      const railX=layout.screenW/2+(storyPosition(idx)-(words.length-1)/2)*railSpread/Math.max(1,words.length-1);
+      const centerX=layout.screenW*((layout.mobile?.805:.867)*(1-gather)+.5*gather);
+      const centerY=layout.screenH*.5+(i-(words.length-1)/2)*Math.min(layout.mobile?31:39,layout.screenH*.071);
+      const tx=centerX+(railX-centerX)*handoff;
+      const ty=centerY+(layout.screenH*.79-centerY)*handoff;
+      const px = f >= 1 ? tx : x0 + (tx - x0) * f, py = f >= 1 ? ty : y0 + (ty - y0) * f - Math.sin(raw*Math.PI)*8;
       return <span key={idx} className={`extract-token${f >= 1 ? ' is-arrived' : ''}`}
         style={{transform: `translate3d(${px}px,${py}px,0) translate(-50%,-50%)`,
-          opacity: wordsOpacity * Math.min(1, (local - 940) / 110), fontSize: layout.mobile ? '13px' : '19px'}}>
+          opacity: wordsOpacity * Math.min(1, (local - 940) / 80), fontSize: `${(layout.mobile?13:19)*(1-handoff)+5*handoff}px`,
+          ['--memory-lift' as string]:Math.sin(raw*Math.PI)}}>
         {words[idx]}
       </span>;
     })}
   </section>;
 }
 
-export function AnswerMeanings({data, elapsed}: {data: FinalSequencePayload; elapsed: number}) {
-  const local = elapsed - 22000, i = Math.max(0, Math.min(data.memoryWords.length - 1, Math.floor(local / 3600)));
-  const ms = local - i * 3600, opacity = Math.min(ease(ms / 330), ease((3600 - ms) / 430));
-  return <section className="cine-layer answer-meaning-stage" aria-live="polite">
-    <div className="answer-meaning-card" style={{opacity, transform: `translateY(${5 * (1 - opacity)}px)`}}>
-      <p className="answer-meaning-word">{data.memoryWords[i]}</p>
-      <p className="answer-meaning-why">{data.answerMeanings[i]}</p>
+export function AnswerMeanings({data, elapsed, paused}: {data: FinalSequencePayload; elapsed: number; paused: boolean}) {
+  const visible = elapsed >= MEANINGS_START_MS && elapsed < MEANINGS_END_MS;
+  const slot = getMeaningSlot(elapsed);
+  const i = slot.index, ms = elapsed - slot.start;
+  // A home-video montage: clean cuts, except for two intentional dissolves.
+  const dissolveDuration = i === 0 ? 390 : i === 8 ? 540 : 0;
+  const transition = visible && dissolveDuration > 0 && ms < dissolveDuration;
+  const previous = transition ? MEANING_SLOTS[slot.position - 1]?.index : undefined;
+  const currentOpacity = transition ? ease(ms / dissolveDuration) : 1;
+  const opening = slot.position === 0 ? ease(ms / 390) : 1;
+  const closing = slot.position === MEANING_SLOTS.length - 1 ? ease((slot.duration - ms) / 800) : 1;
+  const opacity = visible ? Math.min(opening, closing) : 0;
+  const caption = visible ? getStoryCaption(elapsed) : undefined;
+  return <section className="cine-layer answer-meaning-stage memory-meaning-stage" aria-live={visible ? 'polite' : 'off'} aria-hidden={!visible}
+    style={{visibility: visible ? 'visible' : 'hidden', pointerEvents: 'none'}}>
+    <div className="memory-meaning-frame" style={{opacity}}>
+      <div className="memory-media-stack" data-memory-index={i}>
+        {data.memoryWords.map((_, index) => <MemoryVisual key={index} index={index}
+          active={visible && index === i} shown={visible && (index === i || index === previous)}
+          opacity={index === i ? currentOpacity : 1} layer={index === i ? 1 : 0}
+          elapsed={visible && index === i ? ms : 0} paused={paused} />)}
+      </div>
+      <div className="memory-story-caption" data-caption-index={caption?.index}>
+        {caption && <p key={caption.index}>{data.memoryStory[caption.index]}</p>}
+      </div>
     </div>
+  </section>;
+}
+
+export function MemoryIntro({line, elapsed}: {line: string; elapsed: number}) {
+  const local = elapsed - EXTRACTION_END_MS;
+  const untilMontage = MEANINGS_START_MS - elapsed;
+  const opacity = Math.min(ease((local - 1200) / 550), ease((untilMontage - 350) / 650));
+  return <section className="cine-layer cine-center-col black-reveal-stage memory-intro-stage" aria-live="polite">
+    <p className="black-reveal-line" style={{opacity}}>{line}</p>
   </section>;
 }
 
@@ -121,30 +157,32 @@ export function BlackReveal({line, elapsed}: {line: string; elapsed: number}) {
 export function DistanceVideo({data, elapsed, hidden}: {data: FinalSequencePayload; elapsed: number; hidden: boolean}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
+  const time = Math.max(0, elapsed - 75300), i = Math.min(2, Math.floor(time / 5000)), local = time - i * 5000;
+  const showVideo = i === 0;
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    const target = Math.max(0, Math.min(14.96, (elapsed - 75300) / 1000));
-    const shouldPlay = elapsed >= 75300 && elapsed < 90300 && !hidden;
-    if (v.readyState >= 1 && Math.abs(v.currentTime - target) > .25) {
+    const target = Math.max(0, Math.min(4.96, (elapsed - 75300) / 1000));
+    const shouldPlay = elapsed >= 75300 && showVideo && !hidden;
+    if (showVideo && v.readyState >= 1 && Math.abs(v.currentTime - target) > .25) {
       try {v.currentTime = target;} catch {}
     }
     if (shouldPlay) {
       if (v.paused) void v.play().catch(() => {});
     } else if (!v.paused) v.pause();
-  }, [elapsed, hidden]);
-  const time = Math.max(0, elapsed - 75300), i = Math.min(2, Math.floor(time / 5000)), local = time - i * 5000;
+  }, [elapsed, hidden, showVideo]);
   const opacity = Math.max(0, Math.min(1, local / 480, (5000 - local) / 400));
-  return <figure className="preview-video-figure">
-    {failed ? <img src={data.distanceGifUrl} className="cine-distance-img preview-distance-video" alt="" /> :
+  const videoStyle = {display: showVideo ? undefined : 'none', opacity: Math.max(0, Math.min(1, (5000 - local) / 350))};
+  return <figure className={`preview-video-figure${showVideo ? '' : ' is-text-only'}`}>
+    {failed ? <img src={data.distanceGifUrl} className="cine-distance-img preview-distance-video" style={videoStyle} alt="" /> :
       <video ref={ref} src={data.distanceVideoUrl} className="cine-distance-img preview-distance-video"
-        muted playsInline preload="auto" aria-hidden="true" onError={() => setFailed(true)} />}
+        style={videoStyle} muted playsInline preload="auto" aria-hidden="true" onError={() => setFailed(true)} />}
     <figcaption className="preview-video-caption" style={{opacity}}>{data.videoCaptions[i]}</figcaption>
   </figure>;
 }
 
 // Started from the successful answer event so the browser can authorize playback.
-// The file itself is silent during the complete written reveal.
+// A single synchronized mix covers the memory montage and the original final cues.
 export function createFinalSoundtrack(url: string): HTMLAudioElement {
   const audio = new Audio(url);
   audio.preload = 'auto';
@@ -174,7 +212,7 @@ export function FinalSoundtrack({audio, elapsed, hidden, skip, end}: {
     }
   }, [audio, elapsed, hidden, skip, end, blocked]);
   useEffect(() => () => {audio?.pause();}, [audio]);
-  if (!blocked || hidden || skip || elapsed < 61400 || elapsed >= end || !audio) return null;
+  if (!blocked || hidden || skip || elapsed >= end || !audio) return null;
   return <button type="button" className="final-sound-retry" onClick={() => {
     try {audio.currentTime = elapsed / 1000;} catch {}
     void audio.play().then(() => setBlocked(false)).catch(() => {});

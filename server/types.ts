@@ -119,6 +119,8 @@ export interface FinalSequencePayload {
   memoryWords: ReadonlyArray<string>;
   sequenceEndMs: number;
   answerMeanings: ReadonlyArray<string>;
+  memoryStory: ReadonlyArray<string>;
+  memoryIntroLine: string;
   revealLine: string;
   distanceVideoUrl: string;
   soundtrackUrl: string;
